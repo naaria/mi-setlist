@@ -69,3 +69,10 @@ Sprint 1 cerrado sin HUs pendientes. La auditoría dejó 2 críticos que se reso
 3. **HU07** Duración total y estadísticas
 4. **HU08** Ordenar la playlist
 5. Mayor #4: aviso visible cuando `guardar()` falla
+
+**Resultado del Sprint 2:** HU09, HU06, HU07 y HU08 cerradas con un commit cada una, más el mayor #4 corregido. Checkpoint verificado: quito una canción → aparece mi modal → al confirmar la duración y las stats se recalculan solas; el orden funciona y se recuerda; `{malformado}` muestra "Empezar de cero". Consola limpia.
+
+## Después del Sprint 2 (asíncrono, antes del Demo Day)
+- [x] Implementar **HU-P1** (adelanto de 30 s)
+- [ ] HU-P2 (copiar como texto): definida, queda como siguiente paso
+- [x] Segunda pasada de auditoría sobre los archivos del Sprint 2

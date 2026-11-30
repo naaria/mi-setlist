@@ -122,3 +122,34 @@ Crítica: en móvil las dos columnas se apilan con **la playlist arriba de los r
 1. **Escuchar un adelanto de 30 s** de cada canción antes de agregarla (iTunes devuelve `previewUrl`).
 2. **Copiar la playlist como texto** ("1. Canción — Artista (3:33)") para pegarla en WhatsApp.
 3. **Marcar favoritas** dentro de una playlist y filtrar solo favoritas.
+
+---
+
+## HUs propias (Clase 19)
+
+Ideas pedidas a la IA (5, una línea cada una), auditadas igual que las del MVP:
+
+1. Escuchar un adelanto de 30 s antes de agregar → **elegida (HU-P1)**
+2. Copiar la playlist como texto para compartirla → **HU-P2**
+3. Deshacer la última eliminación → descartada: el modal ya protege del clic accidental.
+4. Filtrar la playlist por género → descartada: con 10–20 canciones por playlist el orden ya basta.
+5. Renombrar playlist → descartada: útil, pero no es "de producción", es CRUD.
+
+### HU-P1 — Escuchar un adelanto ⭐ (la que implemento)
+**Como** oyente **quiero** escuchar 30 segundos de una canción **para** decidir si va en mi setlist antes de agregarla.
+
+- Cada resultado y cada canción de la playlist tiene un botón ▶ que reproduce un adelanto de 30 s.
+- Mientras suena, el botón cambia a ⏸ y pulsarlo lo detiene.
+- Si pongo a sonar otra canción, la anterior se detiene: nunca suenan dos a la vez.
+- Al terminar el adelanto el botón vuelve a ▶ solo.
+- Si una canción no tiene adelanto, el botón ▶ no aparece.
+
+*Por qué esta:* es la que yo usaría: buscando "Soda Stereo" salen versiones en vivo, remasterizadas y de 8 minutos, y la carátula no basta para saber cuál es. iTunes ya trae `previewUrl`, así que no necesita backend ni otra API.
+
+### HU-P2 — Copiar la playlist como texto
+**Como** oyente **quiero** copiar mi playlist como texto **para** pegarla en un chat y compartirla.
+
+- La playlist activa tiene el botón **Copiar como texto**.
+- Al pulsarlo se copia "Road trip (2 canciones · 8 min)" y debajo una línea por canción: "1. De Música Ligera — Soda Stereo (3:33)", en el orden que estoy viendo.
+- Aparece "¡Copiada!" durante 2 segundos.
+- Si el navegador no deja copiar, aparece "No se pudo copiar" (la app no se rompe).

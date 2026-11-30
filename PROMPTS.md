@@ -90,3 +90,56 @@ Error completo: "Uncaught ReferenceError: cargarEstado is not defined" (y
 Explícame la causa antes de darme la solución.
 ```
 **Causa:** usé las funciones en `app.js` pero no las agregué al `import`. Con ESM nada es global: lo que no importas no existe.
+
+## 2026-11-30 — Clase 19 · Code review
+**Para qué:** auditar el Sprint 1 contra el contrato antes de seguir construyendo.
+**Prompt:**
+```
+Haz un code review de mi proyecto. Busca específicamente: mutaciones directas
+del estado, faltas de try/catch en storage.js, render olvidado tras cambios de
+estado, funciones exportadas que nadie importa, ids que no usan randomUUID,
+fechas sin rehidratar al cargar y demás errores posibles.
+FORMATO: Lista de hallazgos con archivo y línea, cada uno con severidad
+(crítico / mayor / menor) y por qué.
+RESTRICCIONES: NO edites ningún archivo ni me des código corregido todavía.
+Solo hallazgos.
+```
+**Resultado:** 2 críticos, 2 mayores, 3 menores (tabla en SPRINTS.md). **Antes de aceptar cada uno lo reproduje en el navegador.** El hallazgo más valioso fue uno que yo no había visto: `try/catch` alrededor de `JSON.parse` **no basta**, porque `{"playlists": 5}` es JSON válido y aun así tumba la app. Los críticos se arreglaron adelantando HU09.
+
+## 2026-11-30 — Clase 19 · Plan de pruebas
+**Prompt:**
+```
+Dame una lista de pruebas manuales que realizaré en mi app, priorizando en
+caso existan los siguientes casos borde: datos corruptos en localStorage,
+playlist vacía, búsqueda sin resultados, nombres duplicados o con espacios,
+recarga tras eliminar, etc. Formato: paso a paso + resultado esperado.
+```
+**Resultado:** 10 pruebas, todas ejecutadas a mano en el navegador (pasó/falló en SPRINTS.md). La IA diseña las pruebas; el veredicto sale de mi pantalla.
+
+## 2026-11-30 — Clase 19 · Sprint 2 (mismo ritual de la Clase 18)
+**HU06 — Preguntas y decisiones:**
+- *¿`<dialog>` nativo o un div propio?* → `<dialog>` con `showModal()`: es un modal propio (texto y botones míos, no `confirm()`), atrapa el foco y cierra con Escape gratis. Lo envolví en `pedirConfirmacion()` que devuelve una promesa `true/false`.
+- *¿Clic fuera del cuadro cancela?* → Sí, igual que Escape y Cancelar.
+- *¿Qué pasa con la playlist activa si la elimino?* → Pasa a ser activa la primera que quede.
+- *¿`.filter` o `splice` para quitar?* → `.filter`: devuelve un array nuevo y no muta el estado (splice sí lo mutaría y la UI no se enteraría).
+
+**HU07 — Preguntas y decisiones:**
+- *¿Las stats se guardan o se calculan?* → Se calculan en cada render con una función pura (`calcularStats`, con `reduce`). Así nunca quedan desactualizadas.
+- *¿Cómo redondeo?* → "1 h 23 min"; una hora exacta es "1 h" (no "1 h 0 min"); menos de 30 s cuentan como "1 min" para que una playlist con canciones nunca diga "0 min".
+- *¿Empate en artista más repetido?* → Gana el que se agregó primero.
+
+**HU08 — Preguntas y decisiones:**
+- *¿El orden es por playlist o global?* → Global y se guarda: si me gusta ver por duración, lo quiero en todas.
+- *¿Cómo comparo textos?* → `localeCompare('es', { sensitivity: 'base' })` para que "Ángel" y "angel" ordenen bien.
+- Siempre `[...canciones].sort(...)`: `sort` muta el array.
+
+## 2026-11-30 — Clase 19 · Ideas de HUs propias
+**Prompt:**
+```
+Mi app hace: busca canciones en iTunes, arma playlists con duración total,
+estadísticas y orden, confirma antes de borrar, guarda en localStorage y
+sobrevive a datos corruptos. Propón 5 features pequeñas "de producción" que
+aporten valor real al usuario, factibles con mi contrato (sin backend ni
+librerías). Una línea cada una.
+```
+**Resultado:** elegí 2 (HU-P1 adelanto de 30 s, HU-P2 copiar como texto) y descarté 3 con motivo (en HISTORIAS.md).
