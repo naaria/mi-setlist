@@ -76,3 +76,12 @@ Sprint 1 cerrado sin HUs pendientes. La auditoría dejó 2 críticos que se reso
 - [x] Implementar **HU-P1** (adelanto de 30 s)
 - [ ] HU-P2 (copiar como texto): definida, queda como siguiente paso
 - [x] Segunda pasada de auditoría sobre los archivos del Sprint 2
+
+### Segunda pasada de auditoría (archivos del Sprint 2 + HU-P1)
+| # | Severidad | Archivo | Hallazgo | Comprobado | Qué hice |
+|---|---|---|---|---|---|
+| 8 | 🔴 Crítico | `js/app.js` | Si la canción que suena desaparece de la pantalla (nueva búsqueda, cambio de playlist o la quito), el audio **sigue sonando y no queda ningún botón ⏸** para pararlo. | Sí, con un espía sobre `HTMLMediaElement.play` | Arreglado: `sincronizarAdelanto()` la detiene en cada cambio de estado. |
+| 9 | 🟡 Menor | `js/storage.js` | No se valida el tipo de `previewUrl`, `genero` ni `caratula`. | Sí (lógica) | Descartado: la UI los pasa por `escapar(String(...))` y no rompen el render. |
+| 10 | 🟡 Menor | `js/state.js` | `masRepetido` copia el `Map` en cada paso (O(n²)). | Sí | Descartado: con decenas de canciones no se nota. |
+
+Sin críticos pendientes.

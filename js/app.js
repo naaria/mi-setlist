@@ -16,8 +16,22 @@ const $formPlaylist = document.querySelector('#form-playlist');
 const $inputPlaylist = document.querySelector('#input-playlist');
 const $listaPlaylists = document.querySelector('#lista-playlists');
 
+// HU-P1: un solo reproductor para toda la app, así nunca suenan dos canciones a la vez.
+const reproductor = new Audio();
+
+// Si la canción que suena ya no está en pantalla (nueva búsqueda, otra playlist,
+// la quité), se detiene: si no, seguiría sonando sin botón ⏸ para pararla.
+function sincronizarAdelanto() {
+  const { sonandoTrackId } = getState();
+  if (sonandoTrackId !== null && !buscarCancionPorTrack(sonandoTrackId)) {
+    reproductor.pause();
+    setSonando(null);
+  }
+}
+
 // Regla del contrato: cada cambio de estado persistente termina en guardar() → render().
 function guardarYRenderizar() {
+  sincronizarAdelanto();
   // Con datos dañados no se guarda nada hasta que la persona elija "Empezar de cero".
   const guardado = getState().datosCorruptos || guardar(datosParaGuardar());
   render(getState());
@@ -40,6 +54,7 @@ async function buscar(textoCrudo) {
   if (getState().busqueda.estado === 'cargando') return;
 
   setBusqueda({ estado: 'cargando', termino, resultados: [], mensaje: '' });
+  sincronizarAdelanto();
   render(getState());
 
   try {
@@ -134,8 +149,6 @@ document.querySelector('#playlist-activa').addEventListener('change', (evento) =
 });
 
 // ===== HU-P1: adelantos de 30 s =====
-// Un solo reproductor para toda la app: así nunca suenan dos canciones a la vez.
-const reproductor = new Audio();
 
 function detenerAdelanto() {
   reproductor.pause();
