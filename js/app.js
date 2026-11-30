@@ -1,10 +1,17 @@
 import { buscarCanciones } from './api.js';
-import { getState, setBusqueda, normalizarTexto } from './state.js';
-import { render } from './ui.js';
+import {
+  getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist,
+} from './state.js';
+import { render, mostrarAvisoPlaylist } from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
 const $inputBusqueda = document.querySelector('#input-busqueda');
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
+const $formPlaylist = document.querySelector('#form-playlist');
+const $inputPlaylist = document.querySelector('#input-playlist');
+const $listaPlaylists = document.querySelector('#lista-playlists');
+
+// ===== Búsqueda =====
 
 // Decisión: se busca solo con el botón o Enter (submit), nunca al tipear,
 // porque la API acepta ~20 solicitudes por minuto.
@@ -40,6 +47,26 @@ $estadoBusqueda.addEventListener('click', (evento) => {
   if (evento.target.closest('[data-accion="reintentar"]')) {
     buscar(getState().busqueda.termino);
   }
+});
+
+// ===== Playlists =====
+
+$formPlaylist.addEventListener('submit', (evento) => {
+  evento.preventDefault();
+  const { ok, error } = crearPlaylist($inputPlaylist.value);
+  mostrarAvisoPlaylist(ok ? '' : error);
+  if (!ok) return;
+  $formPlaylist.reset();
+  render(getState());
+});
+
+$inputPlaylist.addEventListener('input', () => mostrarAvisoPlaylist(''));
+
+$listaPlaylists.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-accion="seleccionar"]');
+  if (!boton) return;
+  seleccionarPlaylist(boton.dataset.id);
+  render(getState());
 });
 
 render(getState());

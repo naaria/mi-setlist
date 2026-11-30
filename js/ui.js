@@ -3,6 +3,9 @@ import { formatearMinSeg } from './state.js';
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
 const $resultados = document.querySelector('#resultados');
 const $btnBuscar = document.querySelector('#btn-buscar');
+const $listaPlaylists = document.querySelector('#lista-playlists');
+const $playlistActiva = document.querySelector('#playlist-activa');
+const $avisoPlaylist = document.querySelector('#aviso-playlist');
 
 // Los textos vienen de una API externa: se escapan antes de meterlos en innerHTML.
 export function escapar(texto) {
@@ -53,6 +56,39 @@ function renderBusqueda(busqueda) {
   $resultados.innerHTML = busqueda.resultados.map(resultadoHTML).join('');
 }
 
+function renderPlaylists(playlists, activaId) {
+  $listaPlaylists.innerHTML = playlists
+    .map((p) => `
+      <li>
+        <button type="button" class="chip" data-accion="seleccionar" data-id="${p.id}"
+                aria-pressed="${p.id === activaId}">
+          ${escapar(p.nombre)}<span class="chip__num">${p.canciones.length}</span>
+        </button>
+      </li>`)
+    .join('');
+}
+
+function renderPlaylistActiva(activa) {
+  if (!activa) {
+    $playlistActiva.innerHTML = '<p class="vacio">Crea tu primera playlist para empezar a agregar canciones.</p>';
+    return;
+  }
+  $playlistActiva.innerHTML = `
+    <div class="activa">
+      <div class="activa__cabecera">
+        <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
+      </div>
+      <p class="vacio">Agrega canciones desde la búsqueda.</p>
+    </div>`;
+}
+
+export function mostrarAvisoPlaylist(mensaje = '') {
+  $avisoPlaylist.textContent = mensaje;
+}
+
 export function render(state) {
+  const activa = state.playlists.find((p) => p.id === state.activaId) ?? null;
   renderBusqueda(state.busqueda);
+  renderPlaylists(state.playlists, state.activaId);
+  renderPlaylistActiva(activa);
 }

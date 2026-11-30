@@ -31,6 +31,16 @@
 
     <aside id="panel-playlists" class="panel" aria-labelledby="titulo-playlists">
       <h2 id="titulo-playlists" class="panel__titulo">Mis playlists</h2>
+      <div id="zona-playlists">
+        <form id="form-playlist" class="fila-form" novalidate>
+          <label class="sr-only" for="input-playlist">Nombre de la nueva playlist</label>
+          <input id="input-playlist" type="text" placeholder="Nueva playlist, ej: Road trip" maxlength="40" autocomplete="off">
+          <button type="submit" class="btn">Crear</button>
+        </form>
+        <p id="aviso-playlist" class="aviso-form" role="alert"></p>
+        <ul id="lista-playlists" class="chips" aria-label="Playlists"></ul>
+        <div id="playlist-activa"></div>
+      </div>
     </aside>
   </main>
 
