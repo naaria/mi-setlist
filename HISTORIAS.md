@@ -162,3 +162,5 @@ Ideas pedidas a la IA (5, una línea cada una), auditadas igual que las del MVP:
 - Si elimino una playlist de ejemplo y recargo, no vuelve.
 - "Empezar de cero" deja la app vacía (no vuelve a cargar las de ejemplo).
 - Si el archivo de ejemplo no carga, la app funciona igual, solo que sin ellas.
+- Cada playlist de ejemplo muestra su **foto de portada** de Apple Music (en el chip y grande junto al nombre).
+- Una playlist mía sin foto arma su portada sola: mosaico con las carátulas de sus primeras 4 canciones, la carátula de la primera si tiene menos, o ♪ si está vacía.

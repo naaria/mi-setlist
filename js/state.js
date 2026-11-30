@@ -7,7 +7,7 @@ let state = {
   activaId: null,
   orden: 'recientes',
   datosCorruptos: false,
-  demoCargada: false, // las playlists de ejemplo se agregan una sola vez
+  demoVersion: 0, // versión de las playlists de ejemplo ya aplicada (0 = nunca)
   sonandoTrackId: null, // HU-P1: adelanto que está sonando (no se guarda)
   busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '' },
 };
@@ -16,8 +16,8 @@ export const getState = () => state;
 
 // Lo que se persiste: la búsqueda es temporal y no se guarda.
 export function datosParaGuardar() {
-  const { playlists, activaId, orden, demoCargada } = state;
-  return { playlists, activaId, orden, demoCargada };
+  const { playlists, activaId, orden, demoVersion } = state;
+  return { playlists, activaId, orden, demoVersion };
 }
 
 // Carga lo leído de localStorage (ya validado en storage.js). Los constructores
@@ -28,18 +28,31 @@ export function cargarEstado(datos) {
     ? datos.activaId
     : playlists[0]?.id ?? null;
   const orden = ORDENES[datos.orden] ? datos.orden : 'recientes';
-  state = { ...state, playlists, activaId, orden, demoCargada: datos.demoCargada === true };
+  // Compatibilidad: antes se guardaba demoCargada: true (equivale a la versión 1, sin portadas).
+  const demoVersion = Number.isInteger(datos.demoVersion) ? datos.demoVersion : datos.demoCargada === true ? 1 : 0;
+  state = { ...state, playlists, activaId, orden, demoVersion };
 }
 
-// Playlists de ejemplo: se agregan las que falten (por nombre) y se marca que ya se
-// cargaron, así no vuelven si la persona las elimina.
+// v1: las 3 playlists de Apple Music · v2: + sus fotos de portada
+export const DEMO_VERSION = 2;
+
+// Playlists de ejemplo:
+// - La primera vez (versión 0) se agregan las que falten, por nombre.
+// - Siempre se completa la portada de las que ya existen con ese nombre y no tienen.
+// Al terminar se guarda la versión, así no vuelven si la persona las elimina.
 export function agregarPlaylistsDemo(playlistsDemo) {
-  const existe = (nombre) => state.playlists.some((p) => p.nombre.toLowerCase() === nombre.toLowerCase());
-  const nuevas = playlistsDemo.filter((p) => !existe(p.nombre)).map((p) => new Playlist(p));
-  const playlists = [...nuevas, ...state.playlists];
+  const mismoNombre = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const conPortada = state.playlists.map((p) => {
+    const demo = playlistsDemo.find((d) => mismoNombre(d.nombre, p.nombre));
+    return !p.portada && demo?.portada ? new Playlist({ ...p, portada: demo.portada }) : p;
+  });
+  const nuevas = state.demoVersion === 0
+    ? playlistsDemo.filter((d) => !conPortada.some((p) => mismoNombre(p.nombre, d.nombre))).map((d) => new Playlist(d))
+    : [];
+  const playlists = [...nuevas, ...conPortada];
   // La primera de ejemplo queda a la vista en el home; si no se sumó ninguna, no cambia.
   const activaId = nuevas[0]?.id ?? state.activaId ?? playlists[0]?.id ?? null;
-  state = { ...state, playlists, activaId, demoCargada: true };
+  state = { ...state, playlists, activaId, demoVersion: DEMO_VERSION };
 }
 
 export function marcarDatosCorruptos() {
@@ -48,7 +61,7 @@ export function marcarDatosCorruptos() {
 
 // "Empezar de cero": playlists vacías, la búsqueda actual se conserva.
 export function reiniciar() {
-  state = { ...state, playlists: [], activaId: null, datosCorruptos: false, demoCargada: true };
+  state = { ...state, playlists: [], activaId: null, datosCorruptos: false, demoVersion: DEMO_VERSION };
 }
 
 export function setBusqueda(cambios) {

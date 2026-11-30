@@ -171,3 +171,10 @@ hallazgos, no reescribas el CSS entero.
 - *¿Vuelven si las borro?* → No. Se guarda `demoCargada: true` y no se cargan otra vez. "Empezar de cero" también la deja en `true`.
 - *¿Y si el JSON falla?* → Se valida con la misma `esEstructuraValida()` de `storage.js`; si falla, aviso en consola y la app sigue sin ellas.
 **Resultado:** 31 + 288 + 292 canciones. Apple Music repetía algunas canciones dentro de la misma playlist y la app no admite duplicados, por eso quedan 288 y 292 de 300.
+
+## 2026-11-30 — Asíncrono · Portadas de playlist
+**Para qué:** que cada playlist se vea con su foto de portada, como en Apple Music.
+**Decisiones:**
+- Las 3 portadas son collages míos subidos a Apple Music. Las guardé en `img/portadas/` (400×400, ~80 KB) en vez de enlazar al CDN de Apple: si Apple cambia la URL, la app no se queda sin fotos.
+- Playlist sin foto → mosaico 2×2 con las carátulas de sus canciones (como hacen Spotify y Apple Music); con 1–3 canciones, la primera carátula; vacía, una ♪.
+- *¿Qué pasa con quien ya tenía las playlists de ejemplo sin portada?* → `demoCargada: true/false` pasó a `demoVersion` (0, 1, 2). Con versión 1 solo se completan las portadas de las que siguen existiendo; las que la persona borró no vuelven.

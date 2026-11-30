@@ -41,6 +41,7 @@ function esPlaylistValida(p) {
   return typeof p === 'object' && p !== null
     && esTextoNoVacio(p.id)
     && esTextoNoVacio(p.nombre)
+    && (p.portada === undefined || typeof p.portada === 'string')
     && Array.isArray(p.canciones)
     && p.canciones.every(esCancionValida);
 }

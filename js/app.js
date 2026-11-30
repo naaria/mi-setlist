@@ -3,7 +3,7 @@ import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
   datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
-  setSonando, buscarCancionPorTrack, agregarPlaylistsDemo,
+  setSonando, buscarCancionPorTrack, agregarPlaylistsDemo, DEMO_VERSION,
 } from './state.js';
 import { guardar, cargar, borrar, esEstructuraValida } from './storage.js';
 import { render, mostrarAvisoPlaylist, pedirConfirmacion } from './ui.js';
@@ -200,7 +200,7 @@ async function iniciar() {
   if (lectura.estado === 'corrupto') marcarDatosCorruptos();
 
   // La primera vez se suman las playlists de ejemplo. Si fallan, la app sigue igual.
-  if (!getState().datosCorruptos && !getState().demoCargada) {
+  if (!getState().datosCorruptos && getState().demoVersion < DEMO_VERSION) {
     try {
       const demo = await cargarPlaylistsDemo();
       if (!esEstructuraValida(demo)) throw new Error('El archivo de ejemplo no tiene la estructura esperada');

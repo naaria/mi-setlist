@@ -103,13 +103,32 @@ function renderBusqueda(busqueda, activa, sonandoTrackId) {
   $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa, sonandoTrackId)).join('');
 }
 
+// Portada de una playlist: su foto si tiene; si no, un mosaico con las carátulas
+// de sus primeras 4 canciones; si está vacía, una nota musical.
+function portadaHTML(playlist, clase) {
+  if (playlist.portada) {
+    return `<img class="portada ${clase}" src="${escapar(playlist.portada)}" alt="" loading="lazy">`;
+  }
+  const caratulas = playlist.canciones.map((c) => c.caratula).filter(Boolean);
+  if (caratulas.length >= 4) {
+    return `<span class="portada portada--mosaico ${clase}" aria-hidden="true">
+      ${caratulas.slice(0, 4).map((src) => `<img src="${escapar(src)}" alt="" loading="lazy">`).join('')}
+    </span>`;
+  }
+  if (caratulas.length > 0) {
+    return `<img class="portada ${clase}" src="${escapar(caratulas[0])}" alt="" loading="lazy">`;
+  }
+  return `<span class="portada portada--vacia ${clase}" aria-hidden="true">♪</span>`;
+}
+
 function renderPlaylists(playlists, activaId) {
   $listaPlaylists.innerHTML = playlists
     .map((p) => `
       <li>
         <button type="button" class="chip" data-accion="seleccionar" data-id="${p.id}"
                 aria-pressed="${p.id === activaId}">
-          ${escapar(p.nombre)}<span class="chip__num">${p.canciones.length}</span>
+          ${portadaHTML(p, 'portada--chip')}
+          <span>${escapar(p.nombre)}</span><span class="chip__num">${p.canciones.length}</span>
         </button>
       </li>`)
     .join('');
@@ -146,10 +165,14 @@ function renderPlaylistActiva(activa, orden, sonandoTrackId) {
   $playlistActiva.innerHTML = `
     <div class="activa">
       <div class="activa__cabecera">
-        <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
-        <button type="button" class="btn btn--chico btn--fantasma btn--peligro" data-accion="eliminar-playlist">
-          Eliminar playlist
-        </button>
+        ${portadaHTML(activa, 'portada--grande')}
+        <div class="activa__titulo">
+          <p class="activa__etiqueta">Playlist</p>
+          <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
+          <button type="button" class="btn btn--chico btn--fantasma btn--peligro" data-accion="eliminar-playlist">
+            Eliminar playlist
+          </button>
+        </div>
       </div>
       ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length

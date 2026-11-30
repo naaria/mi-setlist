@@ -248,3 +248,45 @@ select:focus-visible,
   .orden { white-space: nowrap; }
   .orden select { min-width: 0; flex: 1; }
 }
+
+/* ===== Portadas de playlist ===== */
+.portada {
+  display: block;
+  flex-shrink: 0;
+  object-fit: cover;
+  background: var(--surface-2);
+}
+.portada--mosaico { display: grid; grid-template-columns: 1fr 1fr; overflow: hidden; }
+.portada--mosaico img { width: 100%; height: 100%; object-fit: cover; }
+.portada--vacia {
+  display: grid;
+  place-items: center;
+  color: var(--bg);
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--acento), var(--acento-2));
+}
+
+.chip { display: inline-flex; align-items: center; gap: .45rem; padding-left: .3rem; }
+.portada--chip { width: 24px; height: 24px; border-radius: 6px; font-size: .75rem; }
+
+.activa__cabecera { justify-content: flex-start; align-items: flex-end; gap: 1rem; }
+.portada--grande {
+  width: 128px;
+  height: 128px;
+  border-radius: var(--radio);
+  font-size: 3rem;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .45);
+}
+.activa__titulo { min-width: 0; display: grid; justify-items: start; gap: .35rem; }
+.activa__etiqueta {
+  margin: 0;
+  font-size: .7rem;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--suave);
+}
+
+@media (max-width: 520px) {
+  .portada--grande { width: 96px; height: 96px; font-size: 2.25rem; }
+  .activa__nombre { font-size: 1.3rem; }
+}
