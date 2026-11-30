@@ -55,6 +55,10 @@ function cancionPlaylistHTML(cancion, indice) {
         <p class="cancion__meta">${escapar(cancion.artista)} · ${formatearMinSeg(cancion.duracionMs)}</p>
         <p class="cancion__fecha">agregada el ${formatoFecha.format(cancion.agregadaEn)}</p>
       </div>
+      <div class="cancion__acciones">
+        <button type="button" class="btn btn--chico btn--fantasma btn--peligro" data-accion="quitar"
+                data-id="${cancion.id}" aria-label="Quitar ${escapar(cancion.titulo)}">Quitar</button>
+      </div>
     </li>`;
 }
 
@@ -107,6 +111,9 @@ function renderPlaylistActiva(activa) {
     <div class="activa">
       <div class="activa__cabecera">
         <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
+        <button type="button" class="btn btn--chico btn--fantasma btn--peligro" data-accion="eliminar-playlist">
+          Eliminar playlist
+        </button>
       </div>
       ${activa.canciones.length
         ? `<ol class="lista-canciones">${activa.canciones.map(cancionPlaylistHTML).join('')}</ol>`
@@ -137,4 +144,42 @@ export function render(state) {
   renderBusqueda(state.busqueda, activa);
   renderPlaylists(state.playlists, state.activaId);
   renderPlaylistActiva(activa);
+}
+
+// ===== Modal de confirmación propio (nada de confirm()) =====
+// Devuelve una promesa: true si la persona confirma, false si cancela,
+// pulsa Escape o hace clic fuera del cuadro.
+const $modal = document.querySelector('#modal');
+const $modalTitulo = document.querySelector('#modal-titulo');
+const $modalMensaje = document.querySelector('#modal-mensaje');
+const $modalConfirmar = $modal.querySelector('[data-respuesta="si"]');
+
+export function pedirConfirmacion({ titulo, mensaje, textoConfirmar = 'Confirmar' }) {
+  $modalTitulo.textContent = titulo;
+  $modalMensaje.textContent = mensaje;
+  $modalConfirmar.textContent = textoConfirmar;
+  const foco = document.activeElement;
+
+  return new Promise((resolver) => {
+    function cerrar(respuesta) {
+      $modal.removeEventListener('click', alHacerClic);
+      $modal.removeEventListener('cancel', alCancelar);
+      $modal.close();
+      foco?.focus?.();
+      resolver(respuesta);
+    }
+    function alHacerClic(evento) {
+      const boton = evento.target.closest('[data-respuesta]');
+      if (boton) cerrar(boton.dataset.respuesta === 'si');
+      else if (evento.target === $modal) cerrar(false); // clic en el fondo
+    }
+    function alCancelar(evento) {
+      evento.preventDefault(); // Escape
+      cerrar(false);
+    }
+    $modal.addEventListener('click', alHacerClic);
+    $modal.addEventListener('cancel', alCancelar);
+    $modal.showModal();
+    $modal.querySelector('[data-respuesta="no"]').focus();
+  });
 }

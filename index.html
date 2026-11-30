@@ -45,6 +45,15 @@
     </aside>
   </main>
 
+  <dialog id="modal" class="modal" aria-labelledby="modal-titulo" aria-describedby="modal-mensaje">
+    <h2 id="modal-titulo" class="modal__titulo"></h2>
+    <p id="modal-mensaje" class="modal__mensaje"></p>
+    <div class="modal__acciones">
+      <button type="button" class="btn btn--fantasma" data-respuesta="no">Cancelar</button>
+      <button type="button" class="btn modal__confirmar" data-respuesta="si"></button>
+    </div>
+  </dialog>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

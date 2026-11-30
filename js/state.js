@@ -96,3 +96,23 @@ export function agregarCancion(trackId) {
   };
   return true;
 }
+
+// Quitar con .filter: devuelve un array nuevo sin tocar el original (splice lo mutaría).
+export function quitarCancion(cancionId) {
+  const activa = getPlaylistActiva();
+  if (!activa) return;
+  state = {
+    ...state,
+    playlists: state.playlists.map((p) =>
+      p.id === activa.id
+        ? new Playlist({ ...p, canciones: p.canciones.filter((c) => c.id !== cancionId) })
+        : p),
+  };
+}
+
+// Al borrar la activa, pasa a ser activa la primera que quede (o ninguna).
+export function eliminarPlaylist(id) {
+  const playlists = state.playlists.filter((p) => p.id !== id);
+  const activaId = state.activaId === id ? playlists[0]?.id ?? null : state.activaId;
+  state = { ...state, playlists, activaId };
+}

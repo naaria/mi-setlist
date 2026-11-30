@@ -2,9 +2,10 @@ import { buscarCanciones } from './api.js';
 import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
   datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
+  getPlaylistActiva, quitarCancion, eliminarPlaylist,
 } from './state.js';
 import { guardar, cargar, borrar } from './storage.js';
-import { render, mostrarAvisoPlaylist } from './ui.js';
+import { render, mostrarAvisoPlaylist, pedirConfirmacion } from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
 const $inputBusqueda = document.querySelector('#input-busqueda');
@@ -85,6 +86,40 @@ $listaPlaylists.addEventListener('click', (evento) => {
   if (!boton) return;
   seleccionarPlaylist(boton.dataset.id);
   guardarYRenderizar();
+});
+
+// ===== Playlist activa: quitar y eliminar con confirmación =====
+
+document.querySelector('#playlist-activa').addEventListener('click', async (evento) => {
+  const activa = getPlaylistActiva();
+  if (!activa) return;
+
+  const botonQuitar = evento.target.closest('[data-accion="quitar"]');
+  if (botonQuitar) {
+    const cancion = activa.canciones.find((c) => c.id === botonQuitar.dataset.id);
+    if (!cancion) return;
+    const confirmado = await pedirConfirmacion({
+      titulo: '¿Quitar esta canción?',
+      mensaje: `«${cancion.titulo}» de ${cancion.artista} saldrá de «${activa.nombre}».`,
+      textoConfirmar: 'Quitar',
+    });
+    if (!confirmado) return;
+    quitarCancion(cancion.id);
+    guardarYRenderizar();
+    return;
+  }
+
+  if (evento.target.closest('[data-accion="eliminar-playlist"]')) {
+    const total = activa.canciones.length;
+    const confirmado = await pedirConfirmacion({
+      titulo: '¿Eliminar la playlist?',
+      mensaje: `«${activa.nombre}» y sus ${total} ${total === 1 ? 'canción' : 'canciones'} se borrarán. No se puede deshacer.`,
+      textoConfirmar: 'Eliminar',
+    });
+    if (!confirmado) return;
+    eliminarPlaylist(activa.id);
+    guardarYRenderizar();
+  }
 });
 
 // ===== Datos dañados =====
