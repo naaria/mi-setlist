@@ -7,6 +7,8 @@
 - **HU04** Agregar canciones: une búsqueda y playlists; con ella el Sprint 1 ya es demostrable.
 - **HU05** Persistencia: cierra el criterio del checkpoint (recargar y que siga ahí) y deja listo `guardar() → render()` para el Sprint 2.
 
+**Resultado del Sprint 1 (Clase 18):** las 5 HUs cerradas, un commit por HU. Checkpoint verificado: "Road trip" con 2 canciones sigue ahí al recargar y la consola queda limpia. Único ajuste de alcance: el criterio "zzzzz" de HU02 pasó a "qzxqzxqzx" (iTunes sí tiene canciones "Zzzzz").
+
 ## Sprint 2 (Clase 19) — Meta: la playlist se gestiona sola: quito con modal, veo duración y stats, ordeno, y los datos rotos no la tumban
 - **HU06** Quitar con confirmación (modal propio)
 - **HU07** Duración total y estadísticas

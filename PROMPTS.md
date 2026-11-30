@@ -46,3 +46,47 @@ la misma pantalla) y dame 3 ideas de features "de producción" pequeñas,
 factibles sin backend ni librerías.
 ```
 **Resultado:** wireframe de dos columnas y 3 semillas, guardados al final de HISTORIAS.md. Cambié el orden en móvil: búsqueda primero.
+
+## 2026-11-30 — Clase 18 · Prompt de implementación (plantilla usada en cada HU)
+**Para qué:** implementar cada HU del Sprint 1 en porciones, decidiendo yo antes de que la IA codee.
+**Prompt:**
+```
+CONTEXTO: [contrato técnico] Mi proyecto ya tiene: [qué hay en cada archivo de js/].
+TAREA: Implementemos JUNTOS esta historia: [HU con sus criterios].
+MODO: Antes de escribir código, hazme 2 o 3 preguntas estratégicas sobre
+decisiones que me corresponden a mí (experiencia de usuario, casos borde,
+estructura de datos). Espera mis respuestas. Después dame el código en
+porciones pequeñas, explicando qué hace cada una y en qué archivo va.
+RESTRICCIONES: Respeta el contrato. No reescribas archivos que no te pedí.
+Si el contrato te impide algo, dímelo en vez de saltártelo.
+```
+
+## 2026-11-30 — Clase 18 · HU01 + HU02 Búsqueda con estados
+**Preguntas de la IA y mis decisiones:**
+- *¿La búsqueda se dispara con botón o al tipear?* → **Botón o Enter.** La API acepta ~20 solicitudes/min; buscar en cada tecla me bloquearía en segundos.
+- *¿Qué pasa si el campo está vacío o solo tiene espacios?* → No se llama a la API; muestro "Escribe un artista o una canción". El texto se normaliza (`trim` + espacios repetidos → uno).
+- *¿Dónde se traduce el JSON de iTunes?* → Solo en `api.js` (`adaptarCancion`). El resto de la app usa `titulo`, `artista`, `duracionMs`… Si iTunes cambia, toco un solo archivo.
+- *¿Cómo distingo los errores?* → `ErrorBusqueda` con un `tipo`: sin conexión (`navigator.onLine`), red, límite (403) y otros HTTP. Cada uno con un mensaje para humanos y botón **Reintentar**.
+**Hallazgos al probar:**
+- El criterio "buscar *zzzzz* da vacío" **no se cumple con la API real**: iTunes tiene canciones llamadas "Zzzzz". Cambié el criterio a "qzxqzxqzx" (0 resultados).
+- Cuando iTunes corta por rate limit a veces responde **sin cabeceras CORS**, y el navegador lo ve como error de red, no como 403. Por eso el mensaje de error de red también dice "si buscaste muchas veces seguidas, espera un minuto".
+- Mientras busca, el botón queda deshabilitado: evita búsquedas dobles que gastan el límite.
+
+## 2026-11-30 — Clase 18 · HU03 + HU04 Playlists y agregar
+**Preguntas de la IA y mis decisiones:**
+- *¿Puede haber dos playlists con el mismo nombre?* → No. "Road trip" y " road  TRIP " cuentan como iguales.
+- *¿Una canción puede repetirse en la playlist?* → No (se compara por `trackId`). En los resultados el botón cambia a "✓ En la playlist".
+- *¿Qué pasa si busco sin tener playlist?* → El botón "+ Agregar" aparece deshabilitado con la pista "Crea una playlist primero", en vez de ocultarlo.
+- *¿Qué se guarda de cada canción?* → Una copia con `id` propio (`crypto.randomUUID()`) y `agregadaEn` (Date). La duración se guarda en **milisegundos** y se formatea solo al mostrar.
+
+## 2026-11-30 — Clase 18 · HU05 Persistencia
+**Preguntas de la IA y mis decisiones:**
+- *¿Qué se guarda?* → Playlists y playlist activa. La búsqueda **no**: es temporal.
+- *¿Cómo vuelve la fecha a ser Date?* → Los constructores de `Playlist` y `Cancion` hacen `new Date(texto)`; así cualquier carga pasa por ahí.
+**Prompt de depuración usado:**
+```
+Error completo: "Uncaught ReferenceError: cargarEstado is not defined" (y
+"guardar is not defined" al crear una playlist). Código: [import de app.js].
+Explícame la causa antes de darme la solución.
+```
+**Causa:** usé las funciones en `app.js` pero no las agregué al `import`. Con ESM nada es global: lo que no importas no existe.
