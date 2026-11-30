@@ -4,11 +4,35 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mi Setlist</title>
+  <meta name="description" content="Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <h1>🎵 Mi Setlist</h1>
-  <p id="app"></p>
+  <header class="cabecera">
+    <h1 class="logo">🎵 Mi Setlist</h1>
+    <p class="lema">Busca en iTunes, arma tu setlist y vuelve cuando quieras.</p>
+  </header>
+
+  <main class="layout">
+    <section class="panel" aria-labelledby="titulo-busqueda">
+      <h2 id="titulo-busqueda" class="panel__titulo">Buscar canciones</h2>
+      <form id="form-busqueda" class="fila-form" novalidate>
+        <label class="sr-only" for="input-busqueda">Artista o canción</label>
+        <input id="input-busqueda" type="search" placeholder="Ej: Soda Stereo" autocomplete="off">
+        <button id="btn-buscar" type="submit" class="btn btn--primario">Buscar</button>
+      </form>
+      <div id="estado-busqueda" class="estado" role="status" aria-live="polite"></div>
+      <ul id="resultados" class="lista-canciones"></ul>
+    </section>
+
+    <aside id="panel-playlists" class="panel" aria-labelledby="titulo-playlists">
+      <h2 id="titulo-playlists" class="panel__titulo">Mis playlists</h2>
+    </aside>
+  </main>
+
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
