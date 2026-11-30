@@ -1,4 +1,5 @@
 import { Playlist } from './models/Playlist.js';
+import { Cancion } from './models/Cancion.js';
 
 // Estado único de la app. Nunca se muta: cada cambio crea un objeto nuevo.
 let state = {
@@ -50,4 +51,22 @@ export function seleccionarPlaylist(id) {
   if (state.playlists.some((p) => p.id === id)) {
     state = { ...state, activaId: id };
   }
+}
+
+// Agrega una canción de los resultados a la playlist activa.
+// Decisión: una canción no se repite dentro de la misma playlist (se compara por trackId).
+export function agregarCancion(trackId) {
+  const activa = getPlaylistActiva();
+  const cancion = state.busqueda.resultados.find((c) => c.trackId === trackId);
+  if (!activa || !cancion) return false;
+  if (activa.canciones.some((c) => c.trackId === trackId)) return false;
+
+  // Copia con id propio y fecha de agregado: el resultado de búsqueda no se toca.
+  const nueva = new Cancion({ ...cancion, id: crypto.randomUUID(), agregadaEn: new Date() });
+  state = {
+    ...state,
+    playlists: state.playlists.map((p) =>
+      p.id === activa.id ? new Playlist({ ...p, canciones: [...p.canciones, nueva] }) : p),
+  };
+  return true;
 }

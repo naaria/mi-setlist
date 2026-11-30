@@ -17,9 +17,34 @@ export function escapar(texto) {
     .replaceAll("'", '&#39;');
 }
 
-function resultadoHTML(cancion) {
+// El botón de cada resultado depende de la playlist activa.
+function botonAgregarHTML(cancion, activa) {
+  if (!activa) {
+    return `<button type="button" class="btn btn--chico" disabled title="Crea una playlist primero">+ Agregar</button>`;
+  }
+  if (activa.canciones.some((c) => c.trackId === cancion.trackId)) {
+    return `<button type="button" class="btn btn--chico btn--ok" disabled>✓ En la playlist</button>`;
+  }
+  return `<button type="button" class="btn btn--chico" data-accion="agregar" data-track="${cancion.trackId}"
+            aria-label="Agregar ${escapar(cancion.titulo)} a ${escapar(activa.nombre)}">+ Agregar</button>`;
+}
+
+function resultadoHTML(cancion, activa) {
   return `
     <li class="cancion">
+      <img class="cancion__caratula" src="${escapar(cancion.caratula)}" alt="" width="56" height="56" loading="lazy">
+      <div class="cancion__info">
+        <p class="cancion__titulo">${escapar(cancion.titulo)}</p>
+        <p class="cancion__meta">${escapar(cancion.artista)} · ${formatearMinSeg(cancion.duracionMs)}</p>
+      </div>
+      <div class="cancion__acciones">${botonAgregarHTML(cancion, activa)}</div>
+    </li>`;
+}
+
+function cancionPlaylistHTML(cancion, indice) {
+  return `
+    <li class="cancion">
+      <span class="cancion__num">${indice + 1}</span>
       <img class="cancion__caratula" src="${escapar(cancion.caratula)}" alt="" width="56" height="56" loading="lazy">
       <div class="cancion__info">
         <p class="cancion__titulo">${escapar(cancion.titulo)}</p>
@@ -48,12 +73,12 @@ function estadoBusquedaHTML(busqueda) {
   }
 }
 
-function renderBusqueda(busqueda) {
+function renderBusqueda(busqueda, activa) {
   const { clase, html } = estadoBusquedaHTML(busqueda);
   $estadoBusqueda.className = clase;
   $estadoBusqueda.innerHTML = html;
   $btnBuscar.disabled = busqueda.estado === 'cargando';
-  $resultados.innerHTML = busqueda.resultados.map(resultadoHTML).join('');
+  $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa)).join('');
 }
 
 function renderPlaylists(playlists, activaId) {
@@ -78,7 +103,9 @@ function renderPlaylistActiva(activa) {
       <div class="activa__cabecera">
         <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
       </div>
-      <p class="vacio">Agrega canciones desde la búsqueda.</p>
+      ${activa.canciones.length
+        ? `<ol class="lista-canciones">${activa.canciones.map(cancionPlaylistHTML).join('')}</ol>`
+        : '<p class="vacio">Agrega canciones desde la búsqueda.</p>'}
     </div>`;
 }
 
@@ -88,7 +115,7 @@ export function mostrarAvisoPlaylist(mensaje = '') {
 
 export function render(state) {
   const activa = state.playlists.find((p) => p.id === state.activaId) ?? null;
-  renderBusqueda(state.busqueda);
+  renderBusqueda(state.busqueda, activa);
   renderPlaylists(state.playlists, state.activaId);
   renderPlaylistActiva(activa);
 }

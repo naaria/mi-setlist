@@ -1,12 +1,13 @@
 import { buscarCanciones } from './api.js';
 import {
-  getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist,
+  getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
 } from './state.js';
 import { render, mostrarAvisoPlaylist } from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
 const $inputBusqueda = document.querySelector('#input-busqueda');
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
+const $resultados = document.querySelector('#resultados');
 const $formPlaylist = document.querySelector('#form-playlist');
 const $inputPlaylist = document.querySelector('#input-playlist');
 const $listaPlaylists = document.querySelector('#lista-playlists');
@@ -46,6 +47,14 @@ $formBusqueda.addEventListener('submit', (evento) => {
 $estadoBusqueda.addEventListener('click', (evento) => {
   if (evento.target.closest('[data-accion="reintentar"]')) {
     buscar(getState().busqueda.termino);
+  }
+});
+
+$resultados.addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-accion="agregar"]');
+  if (!boton) return;
+  if (agregarCancion(Number(boton.dataset.track))) {
+    render(getState());
   }
 });
 
