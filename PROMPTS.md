@@ -143,3 +143,22 @@ aporten valor real al usuario, factibles con mi contrato (sin backend ni
 librerías). Una línea cada una.
 ```
 **Resultado:** elegí 2 (HU-P1 adelanto de 30 s, HU-P2 copiar como texto) y descarté 3 con motivo (en HISTORIAS.md).
+
+## 2026-11-30 — Asíncrono · HU-P1 Adelanto de 30 s
+**Preguntas de la IA y mis decisiones:**
+- *¿Puede sonar más de un adelanto a la vez?* → No. Un solo `Audio` para toda la app: cambiar el `src` corta el anterior.
+- *¿Dónde va el botón ▶?* → En los resultados (para decidir antes de agregar) y en la playlist. Si es la misma canción, ambos botones muestran ⏸.
+- *¿Qué pasa si una canción no trae `previewUrl`?* → No se muestra el botón.
+- *¿Y si el navegador bloquea el audio o no hay red?* → `play().catch(...)` vuelve el botón a ▶ y deja un aviso en la consola; la app no se rompe.
+
+## 2026-11-30 — Asíncrono · Segunda pasada de auditoría
+**Prompt:** el mismo del code review de la Clase 19, limitado a los archivos del Sprint 2 y HU-P1.
+**Resultado:** 1 crítico que yo no había visto: si la canción que suena desaparece de la pantalla (nueva búsqueda, otra playlist, la quito), el audio sigue y no queda ningún ⏸ para pararlo. Lo reproduje con un espía sobre `HTMLMediaElement.play` antes de arreglarlo con `sincronizarAdelanto()`. Los 2 menores se descartaron (tabla en SPRINTS.md).
+
+## 2026-11-30 — Demo Day · README y ajustes de móvil
+**Prompt:**
+```
+Revisa mi app en 390 px de ancho y dime qué se rompe visualmente. Solo
+hallazgos, no reescribas el CSS entero.
+```
+**Resultado:** en móvil los títulos de la playlist se cortaban en "Tren …" por el número + carátula de 56 px. Oculté el número y bajé la carátula a 44 px solo bajo 520 px.

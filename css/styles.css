@@ -232,3 +232,19 @@ select:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== Móvil: más espacio para el título de cada canción ===== */
+@media (max-width: 520px) {
+  .layout { padding-inline: .75rem; }
+  .panel { padding: 1rem; }
+  .cancion { gap: .6rem; padding: .5rem; }
+  .activa .cancion { grid-template-columns: auto 1fr auto; }
+  .cancion__num { display: none; }
+  .cancion__caratula { width: 44px; height: 44px; border-radius: 8px; }
+  .cancion__acciones { gap: .3rem; }
+  .btn--chico { padding: .35rem .6rem; }
+  .btn--icono { width: 1.9rem; height: 1.9rem; }
+  .stat dt { font-size: .65rem; letter-spacing: .06em; }
+  .orden { white-space: nowrap; }
+  .orden select { min-width: 0; flex: 1; }
+}
