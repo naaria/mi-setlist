@@ -3,6 +3,7 @@ import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
   datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
+  setSonando, buscarCancionPorTrack,
 } from './state.js';
 import { guardar, cargar, borrar } from './storage.js';
 import { render, mostrarAvisoPlaylist, pedirConfirmacion } from './ui.js';
@@ -131,6 +132,44 @@ document.querySelector('#playlist-activa').addEventListener('change', (evento) =
   guardarYRenderizar();
   document.querySelector('#select-orden')?.focus();
 });
+
+// ===== HU-P1: adelantos de 30 s =====
+// Un solo reproductor para toda la app: así nunca suenan dos canciones a la vez.
+const reproductor = new Audio();
+
+function detenerAdelanto() {
+  reproductor.pause();
+  setSonando(null);
+  render(getState());
+}
+
+function alternarAdelanto(trackId) {
+  if (getState().sonandoTrackId === trackId) {
+    detenerAdelanto();
+    return;
+  }
+  const cancion = buscarCancionPorTrack(trackId);
+  if (!cancion?.previewUrl) return;
+
+  reproductor.src = cancion.previewUrl; // cambiar src detiene la anterior
+  setSonando(trackId);
+  render(getState());
+  reproductor.play().catch((error) => {
+    // Sin red o el navegador bloqueó el audio: se vuelve a ▶ sin romper nada.
+    console.warn('No se pudo reproducir el adelanto:', error);
+    if (getState().sonandoTrackId === trackId) detenerAdelanto();
+  });
+}
+
+reproductor.addEventListener('ended', detenerAdelanto);
+
+// Los botones ▶ viven en los resultados y en la playlist: se escuchan en ambos contenedores.
+for (const contenedor of [$resultados, document.querySelector('#playlist-activa')]) {
+  contenedor.addEventListener('click', (evento) => {
+    const boton = evento.target.closest('[data-accion="adelanto"]');
+    if (boton) alternarAdelanto(Number(boton.dataset.track));
+  });
+}
 
 // ===== Datos dañados =====
 

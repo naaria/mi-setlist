@@ -21,6 +21,15 @@ export function escapar(texto) {
     .replaceAll("'", '&#39;');
 }
 
+// HU-P1: ▶ / ⏸ según si esa canción es la que suena. Sin adelanto no hay botón.
+function botonAdelantoHTML(cancion, sonandoTrackId) {
+  if (!cancion.previewUrl) return '';
+  const sonando = cancion.trackId === sonandoTrackId;
+  return `<button type="button" class="btn btn--icono ${sonando ? 'btn--sonando' : ''}" data-accion="adelanto"
+            data-track="${cancion.trackId}" aria-pressed="${sonando}"
+            aria-label="${sonando ? 'Detener' : 'Escuchar'} adelanto de ${escapar(cancion.titulo)}">${sonando ? '⏸' : '▶'}</button>`;
+}
+
 // El botón de cada resultado depende de la playlist activa.
 function botonAgregarHTML(cancion, activa) {
   if (!activa) {
@@ -33,7 +42,7 @@ function botonAgregarHTML(cancion, activa) {
             aria-label="Agregar ${escapar(cancion.titulo)} a ${escapar(activa.nombre)}">+ Agregar</button>`;
 }
 
-function resultadoHTML(cancion, activa) {
+function resultadoHTML(cancion, activa, sonandoTrackId) {
   return `
     <li class="cancion">
       <img class="cancion__caratula" src="${escapar(cancion.caratula)}" alt="" width="56" height="56" loading="lazy">
@@ -41,11 +50,14 @@ function resultadoHTML(cancion, activa) {
         <p class="cancion__titulo">${escapar(cancion.titulo)}</p>
         <p class="cancion__meta">${escapar(cancion.artista)} · ${formatearMinSeg(cancion.duracionMs)}</p>
       </div>
-      <div class="cancion__acciones">${botonAgregarHTML(cancion, activa)}</div>
+      <div class="cancion__acciones">
+        ${botonAdelantoHTML(cancion, sonandoTrackId)}
+        ${botonAgregarHTML(cancion, activa)}
+      </div>
     </li>`;
 }
 
-function cancionPlaylistHTML(cancion, indice) {
+function cancionPlaylistHTML(cancion, indice, sonandoTrackId) {
   return `
     <li class="cancion">
       <span class="cancion__num">${indice + 1}</span>
@@ -56,6 +68,7 @@ function cancionPlaylistHTML(cancion, indice) {
         <p class="cancion__fecha">agregada el ${formatoFecha.format(cancion.agregadaEn)}</p>
       </div>
       <div class="cancion__acciones">
+        ${botonAdelantoHTML(cancion, sonandoTrackId)}
         <button type="button" class="btn btn--chico btn--fantasma btn--peligro" data-accion="quitar"
                 data-id="${cancion.id}" aria-label="Quitar ${escapar(cancion.titulo)}">Quitar</button>
       </div>
@@ -82,12 +95,12 @@ function estadoBusquedaHTML(busqueda) {
   }
 }
 
-function renderBusqueda(busqueda, activa) {
+function renderBusqueda(busqueda, activa, sonandoTrackId) {
   const { clase, html } = estadoBusquedaHTML(busqueda);
   $estadoBusqueda.className = clase;
   $estadoBusqueda.innerHTML = html;
   $btnBuscar.disabled = busqueda.estado === 'cargando';
-  $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa)).join('');
+  $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa, sonandoTrackId)).join('');
 }
 
 function renderPlaylists(playlists, activaId) {
@@ -125,7 +138,7 @@ function selectorOrdenHTML(orden) {
   return `<label class="orden">Ordenar por <select id="select-orden">${opciones}</select></label>`;
 }
 
-function renderPlaylistActiva(activa, orden) {
+function renderPlaylistActiva(activa, orden, sonandoTrackId) {
   if (!activa) {
     $playlistActiva.innerHTML = '<p class="vacio">Crea tu primera playlist para empezar a agregar canciones.</p>';
     return;
@@ -141,7 +154,7 @@ function renderPlaylistActiva(activa, orden) {
       ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
         ? `${selectorOrdenHTML(orden)}
-           <ol class="lista-canciones">${ordenarCanciones(activa.canciones, orden).map(cancionPlaylistHTML).join('')}</ol>`
+           <ol class="lista-canciones">${ordenarCanciones(activa.canciones, orden).map((c, i) => cancionPlaylistHTML(c, i, sonandoTrackId)).join('')}</ol>`
         : '<p class="vacio">Agrega canciones desde la búsqueda.</p>'}
     </div>`;
 }
@@ -166,9 +179,9 @@ function renderAvisoDatos(datosCorruptos) {
 export function render(state) {
   const activa = state.playlists.find((p) => p.id === state.activaId) ?? null;
   renderAvisoDatos(state.datosCorruptos);
-  renderBusqueda(state.busqueda, activa);
+  renderBusqueda(state.busqueda, activa, state.sonandoTrackId);
   renderPlaylists(state.playlists, state.activaId);
-  renderPlaylistActiva(activa, state.orden);
+  renderPlaylistActiva(activa, state.orden, state.sonandoTrackId);
 }
 
 // ===== Modal de confirmación propio (nada de confirm()) =====

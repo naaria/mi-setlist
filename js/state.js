@@ -7,6 +7,7 @@ let state = {
   activaId: null,
   orden: 'recientes',
   datosCorruptos: false,
+  sonandoTrackId: null, // HU-P1: adelanto que está sonando (no se guarda)
   busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '' },
 };
 
@@ -169,4 +170,17 @@ export function eliminarPlaylist(id) {
   const playlists = state.playlists.filter((p) => p.id !== id);
   const activaId = state.activaId === id ? playlists[0]?.id ?? null : state.activaId;
   state = { ...state, playlists, activaId };
+}
+
+// ===== HU-P1: adelantos de 30 s =====
+
+export function setSonando(trackId) {
+  state = { ...state, sonandoTrackId: trackId };
+}
+
+// La canción puede venir de los resultados o de la playlist activa.
+export function buscarCancionPorTrack(trackId) {
+  return state.busqueda.resultados.find((c) => c.trackId === trackId)
+    ?? getPlaylistActiva()?.canciones.find((c) => c.trackId === trackId)
+    ?? null;
 }
