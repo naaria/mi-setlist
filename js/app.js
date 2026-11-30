@@ -2,7 +2,7 @@ import { buscarCanciones } from './api.js';
 import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
   datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
-  getPlaylistActiva, quitarCancion, eliminarPlaylist,
+  getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
 } from './state.js';
 import { guardar, cargar, borrar } from './storage.js';
 import { render, mostrarAvisoPlaylist, pedirConfirmacion } from './ui.js';
@@ -120,6 +120,14 @@ document.querySelector('#playlist-activa').addEventListener('click', async (even
     eliminarPlaylist(activa.id);
     guardarYRenderizar();
   }
+});
+
+// El selector se vuelve a pintar en cada render: se escucha en el contenedor.
+document.querySelector('#playlist-activa').addEventListener('change', (evento) => {
+  if (evento.target.id !== 'select-orden') return;
+  setOrden(evento.target.value);
+  guardarYRenderizar();
+  document.querySelector('#select-orden')?.focus();
 });
 
 // ===== Datos dañados =====

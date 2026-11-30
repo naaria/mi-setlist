@@ -49,7 +49,8 @@ function esEstructuraValida(datos) {
   return typeof datos === 'object' && datos !== null && !Array.isArray(datos)
     && Array.isArray(datos.playlists)
     && datos.playlists.every(esPlaylistValida)
-    && (datos.activaId === null || datos.activaId === undefined || typeof datos.activaId === 'string');
+    && (datos.activaId === null || datos.activaId === undefined || typeof datos.activaId === 'string')
+    && (datos.orden === undefined || typeof datos.orden === 'string');
 }
 
 // Devuelve { estado: 'vacio' } | { estado: 'ok', datos } | { estado: 'corrupto' }.

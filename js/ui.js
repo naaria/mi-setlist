@@ -1,4 +1,4 @@
-import { formatearMinSeg, calcularStats } from './state.js';
+import { formatearMinSeg, calcularStats, ordenarCanciones, ORDENES } from './state.js';
 
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
 const $resultados = document.querySelector('#resultados');
@@ -118,7 +118,14 @@ function statsHTML(stats) {
     </dl>`;
 }
 
-function renderPlaylistActiva(activa) {
+function selectorOrdenHTML(orden) {
+  const opciones = Object.entries(ORDENES)
+    .map(([valor, { etiqueta }]) => `<option value="${valor}" ${valor === orden ? 'selected' : ''}>${etiqueta}</option>`)
+    .join('');
+  return `<label class="orden">Ordenar por <select id="select-orden">${opciones}</select></label>`;
+}
+
+function renderPlaylistActiva(activa, orden) {
   if (!activa) {
     $playlistActiva.innerHTML = '<p class="vacio">Crea tu primera playlist para empezar a agregar canciones.</p>';
     return;
@@ -133,7 +140,8 @@ function renderPlaylistActiva(activa) {
       </div>
       ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
-        ? `<ol class="lista-canciones">${activa.canciones.map(cancionPlaylistHTML).join('')}</ol>`
+        ? `${selectorOrdenHTML(orden)}
+           <ol class="lista-canciones">${ordenarCanciones(activa.canciones, orden).map(cancionPlaylistHTML).join('')}</ol>`
         : '<p class="vacio">Agrega canciones desde la búsqueda.</p>'}
     </div>`;
 }
@@ -160,7 +168,7 @@ export function render(state) {
   renderAvisoDatos(state.datosCorruptos);
   renderBusqueda(state.busqueda, activa);
   renderPlaylists(state.playlists, state.activaId);
-  renderPlaylistActiva(activa);
+  renderPlaylistActiva(activa, state.orden);
 }
 
 // ===== Modal de confirmación propio (nada de confirm()) =====

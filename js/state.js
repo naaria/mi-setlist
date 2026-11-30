@@ -5,6 +5,7 @@ import { Cancion } from './models/Cancion.js';
 let state = {
   playlists: [],
   activaId: null,
+  orden: 'recientes',
   datosCorruptos: false,
   busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '' },
 };
@@ -13,8 +14,8 @@ export const getState = () => state;
 
 // Lo que se persiste: la búsqueda es temporal y no se guarda.
 export function datosParaGuardar() {
-  const { playlists, activaId } = state;
-  return { playlists, activaId };
+  const { playlists, activaId, orden } = state;
+  return { playlists, activaId, orden };
 }
 
 // Carga lo leído de localStorage (ya validado en storage.js). Los constructores
@@ -24,7 +25,8 @@ export function cargarEstado(datos) {
   const activaId = playlists.some((p) => p.id === datos.activaId)
     ? datos.activaId
     : playlists[0]?.id ?? null;
-  state = { ...state, playlists, activaId };
+  const orden = ORDENES[datos.orden] ? datos.orden : 'recientes';
+  state = { ...state, playlists, activaId, orden };
 }
 
 export function marcarDatosCorruptos() {
@@ -79,6 +81,28 @@ export function calcularStats(playlist) {
     topArtista: masRepetido(canciones.map((c) => c.artista)),
     topGenero: masRepetido(canciones.map((c) => c.genero)),
   };
+}
+
+// ===== Orden =====
+
+const comparar = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
+
+// Cada criterio es una función de comparación para sort.
+export const ORDENES = {
+  recientes: { etiqueta: 'Recién agregadas', comparar: (a, b) => b.agregadaEn - a.agregadaEn },
+  titulo: { etiqueta: 'Título (A–Z)', comparar: (a, b) => comparar(a.titulo, b.titulo) },
+  artista: { etiqueta: 'Artista (A–Z)', comparar: (a, b) => comparar(a.artista, b.artista) || comparar(a.titulo, b.titulo) },
+  duracion: { etiqueta: 'Duración (más corta primero)', comparar: (a, b) => a.duracionMs - b.duracionMs },
+};
+
+// Copia antes de ordenar: sort() muta el array, y el estado no se muta nunca.
+export function ordenarCanciones(canciones, orden) {
+  const criterio = ORDENES[orden] ?? ORDENES.recientes;
+  return [...canciones].sort(criterio.comparar);
+}
+
+export function setOrden(orden) {
+  if (ORDENES[orden]) state = { ...state, orden };
 }
 
 // ===== Playlists =====
