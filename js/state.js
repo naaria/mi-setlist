@@ -5,6 +5,7 @@ import { Cancion } from './models/Cancion.js';
 let state = {
   playlists: [],
   activaId: null,
+  datosCorruptos: false,
   busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '' },
 };
 
@@ -16,15 +17,23 @@ export function datosParaGuardar() {
   return { playlists, activaId };
 }
 
-// Carga lo leído de localStorage. Los constructores de Playlist y Cancion
-// rehidratan las fechas (texto → Date).
+// Carga lo leído de localStorage (ya validado en storage.js). Los constructores
+// de Playlist y Cancion rehidratan las fechas (texto → Date).
 export function cargarEstado(datos) {
-  if (!datos) return;
   const playlists = datos.playlists.map((p) => new Playlist(p));
   const activaId = playlists.some((p) => p.id === datos.activaId)
     ? datos.activaId
     : playlists[0]?.id ?? null;
   state = { ...state, playlists, activaId };
+}
+
+export function marcarDatosCorruptos() {
+  state = { ...state, datosCorruptos: true };
+}
+
+// "Empezar de cero": playlists vacías, la búsqueda actual se conserva.
+export function reiniciar() {
+  state = { ...state, playlists: [], activaId: null, datosCorruptos: false };
 }
 
 export function setBusqueda(cambios) {

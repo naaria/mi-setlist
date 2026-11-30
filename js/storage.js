@@ -12,13 +12,61 @@ export function guardar(datos) {
   }
 }
 
-// Devuelve los datos guardados (objeto plano) o null si no hay nada que leer.
-export function cargar() {
+export function borrar() {
   try {
-    const texto = localStorage.getItem(CLAVE);
-    return texto ? JSON.parse(texto) : null;
+    localStorage.removeItem(CLAVE);
   } catch (error) {
-    console.warn('Los datos guardados no se pudieron leer:', error);
-    return null;
+    console.warn('No se pudo borrar localStorage:', error);
+  }
+}
+
+// ===== Validación de estructura =====
+// Que JSON.parse funcione no basta: '{"playlists": 5}' es JSON válido y aun así
+// rompería la app. Se revisa cada campo que la UI usa.
+
+const esTextoNoVacio = (valor) => typeof valor === 'string' && valor.trim() !== '';
+const esFechaValida = (valor) => valor !== null && !Number.isNaN(new Date(valor).getTime());
+
+function esCancionValida(c) {
+  return typeof c === 'object' && c !== null
+    && esTextoNoVacio(c.id)
+    && Number.isFinite(c.trackId)
+    && esTextoNoVacio(c.titulo)
+    && typeof c.artista === 'string'
+    && Number.isFinite(c.duracionMs) && c.duracionMs >= 0
+    && esFechaValida(c.agregadaEn);
+}
+
+function esPlaylistValida(p) {
+  return typeof p === 'object' && p !== null
+    && esTextoNoVacio(p.id)
+    && esTextoNoVacio(p.nombre)
+    && Array.isArray(p.canciones)
+    && p.canciones.every(esCancionValida);
+}
+
+function esEstructuraValida(datos) {
+  return typeof datos === 'object' && datos !== null && !Array.isArray(datos)
+    && Array.isArray(datos.playlists)
+    && datos.playlists.every(esPlaylistValida)
+    && (datos.activaId === null || datos.activaId === undefined || typeof datos.activaId === 'string');
+}
+
+// Devuelve { estado: 'vacio' } | { estado: 'ok', datos } | { estado: 'corrupto' }.
+export function cargar() {
+  let texto;
+  try {
+    texto = localStorage.getItem(CLAVE);
+  } catch (error) {
+    console.warn('localStorage no está disponible:', error);
+    return { estado: 'vacio' };
+  }
+  if (texto === null) return { estado: 'vacio' };
+
+  try {
+    const datos = JSON.parse(texto);
+    return esEstructuraValida(datos) ? { estado: 'ok', datos } : { estado: 'corrupto' };
+  } catch {
+    return { estado: 'corrupto' };
   }
 }

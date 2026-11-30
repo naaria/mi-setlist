@@ -1,9 +1,9 @@
 import { buscarCanciones } from './api.js';
 import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
-  datosParaGuardar, cargarEstado,
+  datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
 } from './state.js';
-import { guardar, cargar } from './storage.js';
+import { guardar, cargar, borrar } from './storage.js';
 import { render, mostrarAvisoPlaylist } from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
@@ -16,7 +16,8 @@ const $listaPlaylists = document.querySelector('#lista-playlists');
 
 // Regla del contrato: cada cambio de estado persistente termina en guardar() → render().
 function guardarYRenderizar() {
-  guardar(datosParaGuardar());
+  // Con datos dañados no se guarda nada hasta que la persona elija "Empezar de cero".
+  if (!getState().datosCorruptos) guardar(datosParaGuardar());
   render(getState());
 }
 
@@ -86,6 +87,17 @@ $listaPlaylists.addEventListener('click', (evento) => {
   guardarYRenderizar();
 });
 
+// ===== Datos dañados =====
+
+document.querySelector('#aviso-datos').addEventListener('click', (evento) => {
+  if (!evento.target.closest('[data-accion="empezar-de-cero"]')) return;
+  borrar();
+  reiniciar();
+  guardarYRenderizar();
+});
+
 // ===== Inicio =====
-cargarEstado(cargar());
+const lectura = cargar();
+if (lectura.estado === 'ok') cargarEstado(lectura.datos);
+if (lectura.estado === 'corrupto') marcarDatosCorruptos();
 render(getState());

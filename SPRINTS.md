@@ -28,3 +28,44 @@ Auditoría del plan:
 - ¿El Sprint 1 termina en algo demostrable? Sí: buscar → crear → agregar → recargar es el flujo principal completo.
 - ¿Las dependencias son reales? Sí, cada una está arriba con su porqué.
 - ¿Lo difícil quedó todo en el Sprint 2? No: la parte asíncrona y la persistencia van en el 1. El Sprint 2 tiene el modal y la validación de datos, que son más acotados.
+
+---
+
+## Code Review del Sprint 1 (Clase 19)
+
+Revisión de todo `js/` buscando: mutaciones del estado, try/catch en storage, render olvidado, exports sin usar, ids sin `randomUUID` y fechas sin rehidratar. **Cada hallazgo lo comprobé en el navegador antes de aceptarlo.**
+
+| # | Severidad | Archivo:línea | Hallazgo | Comprobado | Qué hice |
+|---|---|---|---|---|---|
+| 1 | 🔴 Crítico | `js/state.js:23` | `cargarEstado` asume que `datos.playlists` es un array. Con `{"playlists": 5}`, `null` o `[]` (JSON válido) lanza `TypeError` al iniciar y el panel de playlists queda muerto. | Sí: `datos.playlists.map is not a function` | Arreglado en HU09: validación de estructura en `storage.js`. |
+| 2 | 🔴 Crítico | `js/ui.js:54` | Una canción guardada con fecha inválida hace que `Intl.DateTimeFormat.format` lance `RangeError: Invalid time value` en **cada** render. | Sí | Arreglado en HU09: se valida `agregadaEn` de cada canción al cargar. |
+| 3 | 🟠 Mayor | `js/storage.js:19` | Con `{malformado}` el `catch` devuelve `null` sin avisar: la app arranca vacía y el siguiente `guardar()` **pisa** los datos sin que la persona lo sepa. | Sí | Arreglado en HU09 (iba de la mano con los críticos): aviso + "Empezar de cero", y no se guarda nada mientras el aviso está visible. |
+| 4 | 🟠 Mayor | `js/storage.js:10` | Si `localStorage` está lleno, `guardar()` falla en silencio: la persona cree que se guardó. | Sí (lógica) | Al plan v2: mostrar "No se pudo guardar" en pantalla. |
+| 5 | 🟡 Menor | `js/api.js:6`, `js/ui.js:13` | `ErrorBusqueda` y `escapar` se exportan pero nadie los importa. | Sí | Descartado (no rompe nada). |
+| 6 | 🟡 Menor | `js/ui.js:37` | Si un resultado viene sin carátula, `<img src="">` muestra imagen rota. | No reproducido con la API real | Descartado. |
+| 7 | 🟡 Menor | `css/styles.css:129` | El aviso vacío del formulario reserva altura y deja un hueco. | Sí | Descartado (cosmético). |
+
+Sin hallazgos en: mutaciones directas (todo es spread / `.map` / `.filter`), ids (`crypto.randomUUID()` en `Playlist` y en cada canción agregada), render olvidado (todo cambio persistente pasa por `guardarYRenderizar()`), rehidratación (los constructores hacen `new Date`).
+
+### Plan de pruebas manuales (ejecutado a mano)
+
+| # | Pasos | Esperado | Resultado |
+|---|---|---|---|
+| 1 | DevTools → Application → Local Storage → `mi-setlist` = `{malformado}` → recargar | Aviso "No pudimos leer tus playlists guardadas" + **Empezar de cero**; sin pantalla blanca | ✅ Pasó (tras arreglo) |
+| 2 | Mismo con `{"playlists": 5}`, `null`, `[]` | Igual que la prueba 1 | ✅ Pasó (tras arreglo) |
+| 3 | Canción guardada con `"agregadaEn": "basura"` → recargar | Igual que la prueba 1 | ✅ Pasó (tras arreglo) |
+| 4 | Con el aviso visible, buscar "Cerati" | La búsqueda funciona y los datos dañados no se tocan hasta pulsar el botón | ✅ Pasó |
+| 5 | Crear playlist con nombre "   " | "Ponle un nombre a tu playlist" | ✅ Pasó |
+| 6 | Crear "Road trip" y luego " road  TRIP " | "Ya tienes una playlist con ese nombre" | ✅ Pasó |
+| 7 | Buscar "qzxqzxqzx" | "No encontramos canciones…" | ✅ Pasó |
+| 8 | Modo avión → buscar → Reintentar con red | Mensaje de error y luego resultados | ✅ Pasó |
+| 9 | Agregar la misma canción dos veces | El botón pasa a "✓ En la playlist" y no se duplica | ✅ Pasó |
+| 10 | Playlist recién creada (vacía) | "Agrega canciones desde la búsqueda" | ✅ Pasó |
+
+## Sprint 2 v2 (Clase 19) — replanificado
+Sprint 1 cerrado sin HUs pendientes. La auditoría dejó 2 críticos que se resolvieron adelantando **HU09** al inicio del sprint. Orden final:
+1. **HU09** Datos corruptos (cerrada primero: arregla los críticos #1 y #2 y el mayor #3)
+2. **HU06** Quitar con confirmación
+3. **HU07** Duración total y estadísticas
+4. **HU08** Ordenar la playlist
+5. Mayor #4: aviso visible cuando `guardar()` falla

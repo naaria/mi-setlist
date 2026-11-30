@@ -6,6 +6,8 @@ const $btnBuscar = document.querySelector('#btn-buscar');
 const $listaPlaylists = document.querySelector('#lista-playlists');
 const $playlistActiva = document.querySelector('#playlist-activa');
 const $avisoPlaylist = document.querySelector('#aviso-playlist');
+const $avisoDatos = document.querySelector('#aviso-datos');
+const $zonaPlaylists = document.querySelector('#zona-playlists');
 
 const formatoFecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
 
@@ -116,8 +118,22 @@ export function mostrarAvisoPlaylist(mensaje = '') {
   $avisoPlaylist.textContent = mensaje;
 }
 
+// Si los datos guardados están dañados se reemplaza el panel por el aviso;
+// la búsqueda sigue funcionando.
+function renderAvisoDatos(datosCorruptos) {
+  $zonaPlaylists.hidden = datosCorruptos;
+  $avisoDatos.innerHTML = datosCorruptos
+    ? `<div class="aviso-datos" role="alert">
+         <p><strong>No pudimos leer tus playlists guardadas.</strong><br>
+         Los datos de este navegador están dañados.</p>
+         <button type="button" class="btn btn--primario" data-accion="empezar-de-cero">Empezar de cero</button>
+       </div>`
+    : '';
+}
+
 export function render(state) {
   const activa = state.playlists.find((p) => p.id === state.activaId) ?? null;
+  renderAvisoDatos(state.datosCorruptos);
   renderBusqueda(state.busqueda, activa);
   renderPlaylists(state.playlists, state.activaId);
   renderPlaylistActiva(activa);
