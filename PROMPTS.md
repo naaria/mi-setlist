@@ -178,3 +178,12 @@ hallazgos, no reescribas el CSS entero.
 - Las 3 portadas son collages míos subidos a Apple Music. Las guardé en `img/portadas/` (400×400, ~80 KB) en vez de enlazar al CDN de Apple: si Apple cambia la URL, la app no se queda sin fotos.
 - Playlist sin foto → mosaico 2×2 con las carátulas de sus canciones (como hacen Spotify y Apple Music); con 1–3 canciones, la primera carátula; vacía, una ♪.
 - *¿Qué pasa con quien ya tenía las playlists de ejemplo sin portada?* → `demoCargada: true/false` pasó a `demoVersion` (0, 1, 2). Con versión 1 solo se completan las portadas de las que siguen existiendo; las que la persona borró no vuelven.
+
+## 2026-11-30 — Rediseño: iOS claro + estuches de CD
+**Para qué:** pedí una interfaz "como iOS claro", con tipografía Open Sauce Light, y que las canciones se vean como discos o estuches de CD (referencia: foto de una fila de jewel cases en perspectiva).
+**Decisiones:**
+- Colores de sistema de iOS (`#f2f2f7`, `systemBlue`, `systemRed`…) como tokens en `:root`; el modal pasó a ser una **alerta de iOS** y el selector de orden un **control segmentado** (radios nativos: siguen funcionando con teclado).
+- Open Sauce Sans **descargada al repo** (`fonts/`, licencia OFL) en lugar de un CDN: la app no depende de otro servidor para verse bien. Light (300) es la base; 500 y 600 solo para títulos de canción y énfasis.
+- El estuche es **CSS puro**, sin imágenes extra: caja con proporción real (142 × 125 mm), bisagra con ranuras (`repeating-linear-gradient`), brillo de plástico y una leve rotación 3D como en la referencia. El disco iridiscente (`conic-gradient`) se asoma en hover y sale girando cuando suena el adelanto.
+- Las carátulas de iTunes vienen en 100×100; para el estuche pido 400×400 cambiando el tamaño en la URL.
+**Hallazgo al probar en móvil:** los paneles medían 403 px en una pantalla de 390. Causa: un ítem de grid no se encoge por debajo de su contenido (`min-width: auto`). Arreglo: `.layout > * { min-width: 0 }`.

@@ -21,13 +21,64 @@ export function escapar(texto) {
     .replaceAll("'", '&#39;');
 }
 
+// iTunes entrega carátulas de 100×100; para el estuche se pide una de 400×400
+// cambiando el tamaño en la URL ("…/100x100bb.jpg" → "…/400x400bb.jpg").
+const caratulaGrande = (url) => String(url).replace(/\/\d+x\d+bb\./, '/400x400bb.');
+
+// ===== Estuche de CD =====
+// Capas: el disco (detrás, se asoma al pasar el mouse y sale girando cuando suena),
+// la caja con su bisagra, la portada y el brillo del plástico encima.
+function estucheHTML({ portada, sonando = false, extra = '', clase = '' }) {
+  return `
+    <div class="estuche ${sonando ? 'estuche--sonando' : ''} ${clase}">
+      <span class="estuche__disco" aria-hidden="true"><span class="disco">${portada.disco ?? ''}</span></span>
+      <span class="estuche__caja" aria-hidden="true">
+        <span class="estuche__bisagra"></span>
+        ${portada.html}
+        <span class="estuche__brillo"></span>
+      </span>
+      ${extra}
+    </div>`;
+}
+
+function portadaCancion(cancion) {
+  const src = escapar(caratulaGrande(cancion.caratula));
+  return {
+    html: `<img class="estuche__portada" src="${src}" alt="" loading="lazy">`,
+    disco: `<img src="${src}" alt="" loading="lazy">`,
+  };
+}
+
+// Portada de una playlist: su foto si tiene; si no, un mosaico con las carátulas
+// de sus primeras 4 canciones; si está vacía, una nota musical.
+function portadaPlaylist(playlist, clase = 'estuche__portada') {
+  if (playlist.portada) {
+    return { html: `<img class="${clase}" src="${escapar(playlist.portada)}" alt="" loading="lazy">` };
+  }
+  const caratulas = playlist.canciones.map((c) => caratulaGrande(c.caratula)).filter(Boolean);
+  if (caratulas.length >= 4) {
+    return {
+      html: `<span class="${clase} portada--mosaico">
+        ${caratulas.slice(0, 4).map((src) => `<img src="${escapar(src)}" alt="" loading="lazy">`).join('')}
+      </span>`,
+    };
+  }
+  if (caratulas.length > 0) {
+    return { html: `<img class="${clase}" src="${escapar(caratulas[0])}" alt="" loading="lazy">` };
+  }
+  return { html: `<span class="${clase} portada--vacia">♪</span>` };
+}
+
 // HU-P1: ▶ / ⏸ según si esa canción es la que suena. Sin adelanto no hay botón.
+const ICONO_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>';
+const ICONO_PAUSA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+
 function botonAdelantoHTML(cancion, sonandoTrackId) {
   if (!cancion.previewUrl) return '';
   const sonando = cancion.trackId === sonandoTrackId;
-  return `<button type="button" class="btn btn--icono ${sonando ? 'btn--sonando' : ''}" data-accion="adelanto"
+  return `<button type="button" class="estuche__play" data-accion="adelanto"
             data-track="${cancion.trackId}" aria-pressed="${sonando}"
-            aria-label="${sonando ? 'Detener' : 'Escuchar'} adelanto de ${escapar(cancion.titulo)}">${sonando ? '⏸' : '▶'}</button>`;
+            aria-label="${sonando ? 'Detener' : 'Escuchar'} adelanto de ${escapar(cancion.titulo)}">${sonando ? ICONO_PAUSA : ICONO_PLAY}</button>`;
 }
 
 // El botón de cada resultado depende de la playlist activa.
@@ -38,38 +89,41 @@ function botonAgregarHTML(cancion, activa) {
   if (activa.canciones.some((c) => c.trackId === cancion.trackId)) {
     return `<button type="button" class="btn btn--chico btn--ok" disabled>✓ En la playlist</button>`;
   }
-  return `<button type="button" class="btn btn--chico" data-accion="agregar" data-track="${cancion.trackId}"
+  return `<button type="button" class="btn btn--chico btn--tinte" data-accion="agregar" data-track="${cancion.trackId}"
             aria-label="Agregar ${escapar(cancion.titulo)} a ${escapar(activa.nombre)}">+ Agregar</button>`;
 }
 
 function resultadoHTML(cancion, activa, sonandoTrackId) {
   return `
     <li class="cancion">
-      <img class="cancion__caratula" src="${escapar(cancion.caratula)}" alt="" width="56" height="56" loading="lazy">
+      ${estucheHTML({
+        portada: portadaCancion(cancion),
+        sonando: cancion.trackId === sonandoTrackId,
+        extra: botonAdelantoHTML(cancion, sonandoTrackId),
+      })}
       <div class="cancion__info">
-        <p class="cancion__titulo">${escapar(cancion.titulo)}</p>
+        <p class="cancion__titulo" title="${escapar(cancion.titulo)}">${escapar(cancion.titulo)}</p>
         <p class="cancion__meta">${escapar(cancion.artista)} · ${formatearMinSeg(cancion.duracionMs)}</p>
       </div>
-      <div class="cancion__acciones">
-        ${botonAdelantoHTML(cancion, sonandoTrackId)}
-        ${botonAgregarHTML(cancion, activa)}
-      </div>
+      <div class="cancion__acciones">${botonAgregarHTML(cancion, activa)}</div>
     </li>`;
 }
 
 function cancionPlaylistHTML(cancion, indice, sonandoTrackId) {
   return `
     <li class="cancion">
-      <span class="cancion__num">${indice + 1}</span>
-      <img class="cancion__caratula" src="${escapar(cancion.caratula)}" alt="" width="56" height="56" loading="lazy">
+      ${estucheHTML({
+        portada: portadaCancion(cancion),
+        sonando: cancion.trackId === sonandoTrackId,
+        extra: `<span class="estuche__num">${indice + 1}</span>${botonAdelantoHTML(cancion, sonandoTrackId)}`,
+      })}
       <div class="cancion__info">
-        <p class="cancion__titulo">${escapar(cancion.titulo)}</p>
+        <p class="cancion__titulo" title="${escapar(cancion.titulo)}">${escapar(cancion.titulo)}</p>
         <p class="cancion__meta">${escapar(cancion.artista)} · ${formatearMinSeg(cancion.duracionMs)}</p>
         <p class="cancion__fecha">agregada el ${formatoFecha.format(cancion.agregadaEn)}</p>
       </div>
       <div class="cancion__acciones">
-        ${botonAdelantoHTML(cancion, sonandoTrackId)}
-        <button type="button" class="btn btn--chico btn--fantasma btn--peligro" data-accion="quitar"
+        <button type="button" class="btn btn--chico btn--peligro" data-accion="quitar"
                 data-id="${cancion.id}" aria-label="Quitar ${escapar(cancion.titulo)}">Quitar</button>
       </div>
     </li>`;
@@ -86,7 +140,7 @@ function estadoBusquedaHTML(busqueda) {
       return {
         clase: 'estado estado--error',
         html: `<span>${escapar(busqueda.mensaje)}</span>
-               <button type="button" class="btn btn--chico" data-accion="reintentar">Reintentar</button>`,
+               <button type="button" class="btn btn--chico btn--tinte" data-accion="reintentar">Reintentar</button>`,
       };
     case 'invalido':
       return { clase: 'estado', html: escapar(busqueda.mensaje) };
@@ -103,32 +157,15 @@ function renderBusqueda(busqueda, activa, sonandoTrackId) {
   $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa, sonandoTrackId)).join('');
 }
 
-// Portada de una playlist: su foto si tiene; si no, un mosaico con las carátulas
-// de sus primeras 4 canciones; si está vacía, una nota musical.
-function portadaHTML(playlist, clase) {
-  if (playlist.portada) {
-    return `<img class="portada ${clase}" src="${escapar(playlist.portada)}" alt="" loading="lazy">`;
-  }
-  const caratulas = playlist.canciones.map((c) => c.caratula).filter(Boolean);
-  if (caratulas.length >= 4) {
-    return `<span class="portada portada--mosaico ${clase}" aria-hidden="true">
-      ${caratulas.slice(0, 4).map((src) => `<img src="${escapar(src)}" alt="" loading="lazy">`).join('')}
-    </span>`;
-  }
-  if (caratulas.length > 0) {
-    return `<img class="portada ${clase}" src="${escapar(caratulas[0])}" alt="" loading="lazy">`;
-  }
-  return `<span class="portada portada--vacia ${clase}" aria-hidden="true">♪</span>`;
-}
-
 function renderPlaylists(playlists, activaId) {
   $listaPlaylists.innerHTML = playlists
     .map((p) => `
       <li>
         <button type="button" class="chip" data-accion="seleccionar" data-id="${p.id}"
                 aria-pressed="${p.id === activaId}">
-          ${portadaHTML(p, 'portada--chip')}
-          <span>${escapar(p.nombre)}</span><span class="chip__num">${p.canciones.length}</span>
+          ${portadaPlaylist(p, 'chip__portada').html}
+          <span class="chip__nombre">${escapar(p.nombre)}</span>
+          <span class="chip__num">${p.canciones.length} ${p.canciones.length === 1 ? 'canción' : 'canciones'}</span>
         </button>
       </li>`)
     .join('');
@@ -150,11 +187,19 @@ function statsHTML(stats) {
     </dl>`;
 }
 
+// Control segmentado al estilo iOS: radios nativos, accesibles con teclado.
 function selectorOrdenHTML(orden) {
   const opciones = Object.entries(ORDENES)
-    .map(([valor, { etiqueta }]) => `<option value="${valor}" ${valor === orden ? 'selected' : ''}>${etiqueta}</option>`)
+    .map(([valor, { corta, etiqueta }]) => `
+      <label class="segmentado__opcion" title="${etiqueta}">
+        <input type="radio" name="orden" value="${valor}" ${valor === orden ? 'checked' : ''}>
+        <span>${corta}</span>
+      </label>`)
     .join('');
-  return `<label class="orden">Ordenar por <select id="select-orden">${opciones}</select></label>`;
+  return `<div class="orden">
+      <span class="orden__etiqueta" id="orden-etiqueta">Ordenar por</span>
+      <div class="segmentado" role="radiogroup" aria-labelledby="orden-etiqueta">${opciones}</div>
+    </div>`;
 }
 
 function renderPlaylistActiva(activa, orden, sonandoTrackId) {
@@ -165,11 +210,11 @@ function renderPlaylistActiva(activa, orden, sonandoTrackId) {
   $playlistActiva.innerHTML = `
     <div class="activa">
       <div class="activa__cabecera">
-        ${portadaHTML(activa, 'portada--grande')}
+        ${estucheHTML({ portada: portadaPlaylist(activa), clase: 'estuche--grande' })}
         <div class="activa__titulo">
           <p class="activa__etiqueta">Playlist</p>
           <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
-          <button type="button" class="btn btn--chico btn--fantasma btn--peligro" data-accion="eliminar-playlist">
+          <button type="button" class="btn btn--chico btn--peligro" data-accion="eliminar-playlist">
             Eliminar playlist
           </button>
         </div>

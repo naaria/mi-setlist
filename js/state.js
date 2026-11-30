@@ -115,10 +115,10 @@ const comparar = (a, b) => a.localeCompare(b, 'es', { sensitivity: 'base' });
 
 // Cada criterio es una función de comparación para sort.
 export const ORDENES = {
-  recientes: { etiqueta: 'Recién agregadas', comparar: (a, b) => b.agregadaEn - a.agregadaEn },
-  titulo: { etiqueta: 'Título (A–Z)', comparar: (a, b) => comparar(a.titulo, b.titulo) },
-  artista: { etiqueta: 'Artista (A–Z)', comparar: (a, b) => comparar(a.artista, b.artista) || comparar(a.titulo, b.titulo) },
-  duracion: { etiqueta: 'Duración (más corta primero)', comparar: (a, b) => a.duracionMs - b.duracionMs },
+  recientes: { corta: 'Recientes', etiqueta: 'Recién agregadas', comparar: (a, b) => b.agregadaEn - a.agregadaEn },
+  titulo: { corta: 'Título', etiqueta: 'Título (A–Z)', comparar: (a, b) => comparar(a.titulo, b.titulo) },
+  artista: { corta: 'Artista', etiqueta: 'Artista (A–Z)', comparar: (a, b) => comparar(a.artista, b.artista) || comparar(a.titulo, b.titulo) },
+  duracion: { corta: 'Duración', etiqueta: 'Duración (más corta primero)', comparar: (a, b) => a.duracionMs - b.duracionMs },
 };
 
 // Copia antes de ordenar: sort() muta el array, y el estado no se muta nunca.

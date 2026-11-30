@@ -6,6 +6,9 @@ Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.
 
 ![Búsqueda de "Soda Stereo" con resultados y la playlist Road trip](docs/busqueda.png)
 
+## Diseño
+Interfaz al estilo **iOS en modo claro** (colores de sistema, alerta y control segmentado de iOS) con la tipografía **Open Sauce Sans Light**. Cada canción es un **estuche de CD**: al pasar el mouse el disco se asoma, y cuando suena el adelanto sale del estuche girando.
+
 ## Stack
 - HTML, CSS y JavaScript vanilla con **módulos ESM** (sin librerías, sin build, sin backend)
 - [API de búsqueda de iTunes](https://itunes.apple.com/search?term=soda+stereo&entity=song&limit=10)
@@ -16,7 +19,8 @@ Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.
 
 ```
 index.html          Estructura: búsqueda, panel de playlists y <dialog> de confirmación
-css/styles.css      Tokens en :root, layout en grid, ajustes para móvil
+css/styles.css      Tokens iOS en :root, estuches de CD en CSS puro, ajustes para móvil
+fonts/              Open Sauce Sans 300/500/600 (licencia OFL), servida desde el sitio
 data/
 └── playlists-demo.json  Playlists de ejemplo (de Apple Music, datos de iTunes lookup)
 js/

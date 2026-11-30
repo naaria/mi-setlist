@@ -140,12 +140,12 @@ document.querySelector('#playlist-activa').addEventListener('click', async (even
   }
 });
 
-// El selector se vuelve a pintar en cada render: se escucha en el contenedor.
+// El control segmentado se vuelve a pintar en cada render: se escucha en el contenedor.
 document.querySelector('#playlist-activa').addEventListener('change', (evento) => {
-  if (evento.target.id !== 'select-orden') return;
+  if (evento.target.name !== 'orden') return;
   setOrden(evento.target.value);
   guardarYRenderizar();
-  document.querySelector('#select-orden')?.focus();
+  document.querySelector('input[name="orden"]:checked')?.focus();
 });
 
 // ===== HU-P1: adelantos de 30 s =====

@@ -6,23 +6,23 @@
   <title>Mi Setlist</title>
   <meta name="description" content="Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="preload" href="fonts/open-sauce-sans-300.woff2" as="font" type="font/woff2" crossorigin>
+  <meta name="theme-color" content="#f2f2f7">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
   <header class="cabecera">
-    <h1 class="logo">🎵 Mi Setlist</h1>
+    <p class="cabecera__fecha">Tu colección</p>
+    <h1 class="logo">Mi Setlist</h1>
     <p class="lema">Busca en iTunes, arma tu setlist y vuelve cuando quieras.</p>
   </header>
 
   <main class="layout">
     <section class="panel" aria-labelledby="titulo-busqueda">
-      <h2 id="titulo-busqueda" class="panel__titulo">Buscar canciones</h2>
-      <form id="form-busqueda" class="fila-form" novalidate>
+      <h2 id="titulo-busqueda" class="panel__titulo">Buscar</h2>
+      <form id="form-busqueda" class="fila-form fila-form--busqueda" novalidate>
         <label class="sr-only" for="input-busqueda">Artista o canción</label>
-        <input id="input-busqueda" type="search" placeholder="Ej: Soda Stereo" autocomplete="off">
+        <input id="input-busqueda" type="search" placeholder="Artistas, canciones" autocomplete="off">
         <button id="btn-buscar" type="submit" class="btn btn--primario">Buscar</button>
       </form>
       <div id="estado-busqueda" class="estado" role="status" aria-live="polite"></div>
@@ -36,7 +36,7 @@
         <form id="form-playlist" class="fila-form" novalidate>
           <label class="sr-only" for="input-playlist">Nombre de la nueva playlist</label>
           <input id="input-playlist" type="text" placeholder="Nueva playlist, ej: Road trip" maxlength="40" autocomplete="off">
-          <button type="submit" class="btn">Crear</button>
+          <button type="submit" class="btn btn--tinte">Crear</button>
         </form>
         <p id="aviso-playlist" class="aviso-form" role="alert"></p>
         <ul id="lista-playlists" class="chips" aria-label="Playlists"></ul>
@@ -46,11 +46,13 @@
   </main>
 
   <dialog id="modal" class="modal" aria-labelledby="modal-titulo" aria-describedby="modal-mensaje">
-    <h2 id="modal-titulo" class="modal__titulo"></h2>
-    <p id="modal-mensaje" class="modal__mensaje"></p>
+    <div class="modal__cuerpo">
+      <h2 id="modal-titulo" class="modal__titulo"></h2>
+      <p id="modal-mensaje" class="modal__mensaje"></p>
+    </div>
     <div class="modal__acciones">
-      <button type="button" class="btn btn--fantasma" data-respuesta="no">Cancelar</button>
-      <button type="button" class="btn modal__confirmar" data-respuesta="si"></button>
+      <button type="button" class="modal__boton" data-respuesta="no">Cancelar</button>
+      <button type="button" class="modal__boton modal__boton--peligro" data-respuesta="si"></button>
     </div>
   </dialog>
 
