@@ -1,4 +1,4 @@
-import { formatearMinSeg } from './state.js';
+import { formatearMinSeg, calcularStats } from './state.js';
 
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
 const $resultados = document.querySelector('#resultados');
@@ -102,6 +102,22 @@ function renderPlaylists(playlists, activaId) {
     .join('');
 }
 
+function statsHTML(stats) {
+  const plural = stats.cantidad === 1 ? 'canción' : 'canciones';
+  if (stats.cantidad === 0) {
+    return `<dl class="stats">
+        <div class="stat stat--destacado"><dt>Duración total</dt><dd>${stats.duracion}</dd></div>
+        <div class="stat"><dt>Canciones</dt><dd>0</dd></div>
+      </dl>`;
+  }
+  return `<dl class="stats">
+      <div class="stat stat--destacado"><dt>Duración total</dt><dd>${stats.duracion}</dd></div>
+      <div class="stat"><dt>Canciones</dt><dd>${stats.cantidad} ${plural}</dd></div>
+      <div class="stat"><dt>Artista más repetido</dt><dd title="${escapar(stats.topArtista)}">${escapar(stats.topArtista)}</dd></div>
+      <div class="stat"><dt>Género más repetido</dt><dd title="${escapar(stats.topGenero)}">${escapar(stats.topGenero)}</dd></div>
+    </dl>`;
+}
+
 function renderPlaylistActiva(activa) {
   if (!activa) {
     $playlistActiva.innerHTML = '<p class="vacio">Crea tu primera playlist para empezar a agregar canciones.</p>';
@@ -115,6 +131,7 @@ function renderPlaylistActiva(activa) {
           Eliminar playlist
         </button>
       </div>
+      ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
         ? `<ol class="lista-canciones">${activa.canciones.map(cancionPlaylistHTML).join('')}</ol>`
         : '<p class="vacio">Agrega canciones desde la búsqueda.</p>'}

@@ -51,6 +51,36 @@ export function formatearMinSeg(ms) {
   return `${min}:${seg}`;
 }
 
+// 4980000 → "1 h 23 min" · 3600000 → "1 h" · 720000 → "12 min" · 0 → "0 min"
+export function formatearDuracion(ms) {
+  if (ms <= 0) return '0 min';
+  const totalMin = Math.max(1, Math.round(ms / 60000)); // 20 s cuentan como "1 min", no "0"
+  const horas = Math.floor(totalMin / 60);
+  const min = totalMin % 60;
+  if (horas === 0) return `${min} min`;
+  return min === 0 ? `${horas} h` : `${horas} h ${min} min`;
+}
+
+// El valor que más se repite en una lista. En empate gana el que apareció primero.
+function masRepetido(valores) {
+  const conteo = valores.reduce((mapa, v) => new Map(mapa).set(v, (mapa.get(v) ?? 0) + 1), new Map());
+  return valores.reduce((mejor, v) => (mejor === null || conteo.get(v) > conteo.get(mejor) ? v : mejor), null);
+}
+
+// Función pura: recibe una playlist y devuelve sus estadísticas sin tocar el estado.
+// Se calcula en cada render, así nunca queda desactualizada.
+export function calcularStats(playlist) {
+  const { canciones } = playlist;
+  const totalMs = canciones.reduce((suma, c) => suma + c.duracionMs, 0);
+  return {
+    cantidad: canciones.length,
+    totalMs,
+    duracion: formatearDuracion(totalMs),
+    topArtista: masRepetido(canciones.map((c) => c.artista)),
+    topGenero: masRepetido(canciones.map((c) => c.genero)),
+  };
+}
+
 // ===== Playlists =====
 
 export const getPlaylistActiva = () =>
