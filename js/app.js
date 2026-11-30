@@ -18,8 +18,10 @@ const $listaPlaylists = document.querySelector('#lista-playlists');
 // Regla del contrato: cada cambio de estado persistente termina en guardar() → render().
 function guardarYRenderizar() {
   // Con datos dañados no se guarda nada hasta que la persona elija "Empezar de cero".
-  if (!getState().datosCorruptos) guardar(datosParaGuardar());
+  const guardado = getState().datosCorruptos || guardar(datosParaGuardar());
   render(getState());
+  // Hallazgo mayor #4 de la auditoría: si localStorage falla, la persona lo ve.
+  if (!guardado) mostrarAvisoPlaylist('No se pudo guardar en este navegador: los cambios se perderán al recargar.');
 }
 
 // ===== Búsqueda =====
