@@ -34,7 +34,7 @@ Rol único: **oyente** (una persona que arma playlists para un momento: un viaje
 
 - Mientras llega la respuesta aparece "Buscando…" y el botón Buscar queda deshabilitado.
 - Sin conexión aparece un mensaje de error con un botón **Reintentar**.
-- Si busco "zzzzz" (sin resultados) aparece "No encontramos canciones para «zzzzz»".
+- Si busco algo que no existe, como "qzxqzxqzx", aparece "No encontramos canciones para «qzxqzxqzx»". (Ojo: "zzzzz" sí devuelve resultados en iTunes: existen canciones con ese nombre.)
 - Si la API responde 403 aparece "Demasiadas búsquedas seguidas. Espera un minuto e inténtalo de nuevo".
 
 ## HU03 — Crear playlists

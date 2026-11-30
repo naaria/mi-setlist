@@ -2,6 +2,7 @@ import { formatearMinSeg } from './state.js';
 
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
 const $resultados = document.querySelector('#resultados');
+const $btnBuscar = document.querySelector('#btn-buscar');
 
 // Los textos vienen de una API externa: se escapan antes de meterlos en innerHTML.
 export function escapar(texto) {
@@ -24,9 +25,31 @@ function resultadoHTML(cancion) {
     </li>`;
 }
 
+// Un solo lugar decide qué se ve en cada estado de la búsqueda.
+function estadoBusquedaHTML(busqueda) {
+  switch (busqueda.estado) {
+    case 'cargando':
+      return { clase: 'estado cargando', html: `Buscando «${escapar(busqueda.termino)}»…` };
+    case 'vacio':
+      return { clase: 'estado', html: `No encontramos canciones para «${escapar(busqueda.termino)}». Prueba con otro nombre.` };
+    case 'error':
+      return {
+        clase: 'estado estado--error',
+        html: `<span>${escapar(busqueda.mensaje)}</span>
+               <button type="button" class="btn btn--chico" data-accion="reintentar">Reintentar</button>`,
+      };
+    case 'invalido':
+      return { clase: 'estado', html: escapar(busqueda.mensaje) };
+    default:
+      return { clase: 'estado', html: '' };
+  }
+}
+
 function renderBusqueda(busqueda) {
-  $estadoBusqueda.className = 'estado';
-  $estadoBusqueda.textContent = busqueda.estado === 'invalido' ? busqueda.mensaje : '';
+  const { clase, html } = estadoBusquedaHTML(busqueda);
+  $estadoBusqueda.className = clase;
+  $estadoBusqueda.innerHTML = html;
+  $btnBuscar.disabled = busqueda.estado === 'cargando';
   $resultados.innerHTML = busqueda.resultados.map(resultadoHTML).join('');
 }
 
