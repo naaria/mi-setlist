@@ -1,0 +1,124 @@
+# Historias de usuario — Mi Setlist
+
+> **Mi Setlist en una línea:** una web donde busco canciones en iTunes y las organizo en playlists que siguen ahí cuando vuelvo.
+
+Rol único: **oyente** (una persona que arma playlists para un momento: un viaje, entrenar, una fiesta).
+
+## Cobertura del MVP
+
+| # | Funcionalidad del MVP | HU dueña |
+|---|---|---|
+| 1 | Buscar canciones en la API de iTunes | HU01 |
+| 2 | Estados de la búsqueda: cargando, error, sin resultados | HU02 |
+| 3 | Crear playlists con nombre | HU03 |
+| 4 | Agregar canciones de los resultados a una playlist | HU04 |
+| 5 | Persistencia en localStorage | HU05 |
+| 6 | Quitar canciones / eliminar playlists con confirmación | HU06 |
+| 7 | Duración total de la playlist | HU07 |
+| 8 | Estadísticas de la playlist | HU07 |
+| 9 | Ordenar las canciones de una playlist | HU08 |
+| 10 | Robustez ante datos corruptos | HU09 |
+
+---
+
+## HU01 — Buscar canciones
+**Como** oyente **quiero** buscar canciones por artista o título **para** encontrar lo que quiero agregar a mis playlists.
+
+- Al escribir "Soda Stereo" y pulsar **Buscar** (o Enter) aparecen hasta 10 canciones.
+- Cada resultado muestra carátula, nombre de la canción, artista y duración en formato `m:ss`.
+- Escribir en el campo **no** dispara búsquedas; solo el botón o Enter.
+- Si el campo está vacío o solo tiene espacios, no se busca y aparece "Escribe un artista o una canción".
+
+## HU02 — Estados de la búsqueda
+**Como** oyente **quiero** saber qué está pasando con mi búsqueda **para** no quedarme mirando una pantalla vacía.
+
+- Mientras llega la respuesta aparece "Buscando…" y el botón Buscar queda deshabilitado.
+- Sin conexión aparece un mensaje de error con un botón **Reintentar**.
+- Si busco "zzzzz" (sin resultados) aparece "No encontramos canciones para «zzzzz»".
+- Si la API responde 403 aparece "Demasiadas búsquedas seguidas. Espera un minuto e inténtalo de nuevo".
+
+## HU03 — Crear playlists
+**Como** oyente **quiero** crear playlists con un nombre **para** separar mi música por ocasión.
+
+- Al escribir "Road trip" y pulsar **Crear** aparece en la lista de playlists y queda seleccionada.
+- No puedo crear una playlist con nombre vacío o solo espacios: veo un aviso.
+- No puedo crear dos playlists con el mismo nombre (sin importar mayúsculas ni espacios extra): veo "Ya tienes una playlist con ese nombre".
+- Al hacer clic en una playlist de la lista, pasa a ser la activa y veo su contenido.
+
+## HU04 — Agregar canciones a una playlist
+**Como** oyente **quiero** agregar canciones desde los resultados a mi playlist activa **para** armar mi setlist.
+
+- Cada resultado tiene un botón **+ Agregar** que la añade a la playlist activa y la veo aparecer en ella.
+- Si no hay playlist activa, el botón aparece deshabilitado con la pista "Crea una playlist primero".
+- Una canción que ya está en la playlist muestra **✓ En la playlist** y no se puede agregar dos veces.
+- El contador de canciones de la playlist aumenta al agregar.
+
+## HU05 — Mis playlists persisten
+**Como** oyente **quiero** que mis playlists sigan ahí al recargar **para** no perder mi trabajo.
+
+- Creo "Road trip", agrego 2 canciones, recargo la página y siguen ahí con sus canciones.
+- La playlist que tenía seleccionada sigue seleccionada tras recargar.
+- Cada canción muestra cuándo la agregué ("agregada el 30 nov") y la fecha se ve bien después de recargar.
+
+## HU06 — Quitar con confirmación
+**Como** oyente **quiero** quitar canciones y borrar playlists con una confirmación **para** no perder cosas por un clic accidental.
+
+- Cada canción de la playlist tiene un botón **Quitar**; al pulsarlo aparece un modal propio de la app (no el `confirm()` del navegador) que nombra la canción.
+- **Cancelar** (o Escape, o clic fuera) cierra el modal sin cambios; **Quitar** la elimina.
+- La playlist activa tiene **Eliminar playlist**, con el mismo modal; al confirmar desaparece de la lista.
+- Tras confirmar y recargar, lo eliminado no vuelve.
+
+## HU07 — Duración total y estadísticas
+**Como** oyente **quiero** ver cuánto dura mi playlist y de qué está hecha **para** saber si me alcanza para el viaje.
+
+- La playlist muestra su duración total en formato "1 h 23 min" (o "12 min" si dura menos de una hora).
+- Veo número de canciones, artista más repetido y género más repetido.
+- Al agregar o quitar una canción, todas las cifras se actualizan solas.
+- Una playlist vacía muestra "0 min" y "Agrega canciones desde la búsqueda" en lugar de estadísticas.
+
+## HU08 — Ordenar la playlist
+**Como** oyente **quiero** ordenar las canciones de mi playlist **para** encontrarlas o planificar el orden.
+
+- Un selector permite ordenar por: Recién agregadas, Título (A–Z), Artista (A–Z), Duración (más corta primero).
+- Al cambiar el selector la lista se reordena en el momento.
+- El orden elegido sigue igual después de recargar.
+- Ordenar no cambia las estadísticas ni la duración total.
+
+## HU09 — Datos corruptos no rompen la app
+**Como** oyente **quiero** que la app siga funcionando aunque sus datos guardados se dañen **para** no quedarme con una pantalla en blanco.
+
+- Si los datos guardados en localStorage no se pueden leer (por ejemplo `{malformado}`), aparece el aviso "No pudimos leer tus playlists guardadas" con el botón **Empezar de cero**.
+- Pulsar **Empezar de cero** borra los datos dañados y deja la app vacía y usable.
+- La búsqueda sigue funcionando mientras el aviso está visible.
+- La consola no muestra errores sin capturar.
+
+---
+
+## Wireframe (logro 🟢)
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│ 🎵 Mi Setlist                                                 │
+├───────────────────────────────┬──────────────────────────────┤
+│ BUSCAR                        │ MIS PLAYLISTS                 │
+│ [ Soda Stereo        ][Buscar]│ [ Nombre      ][Crear]        │
+│                               │ ▸ Road trip (2)   ● activa    │
+│ ┌──┐ De música ligera   3:33  │ ▸ Gym (5)                     │
+│ │🖼│ Soda Stereo   [+ Agregar] │──────────────────────────────│
+│ └──┘                          │ ROAD TRIP        [Eliminar]   │
+│ ┌──┐ Persiana americana 4:51  │ 2 canciones · 8 min           │
+│ │🖼│ Soda Stereo   [✓ En la…]  │ Top artista · Top género      │
+│ └──┘                          │ Ordenar: [Recién agregadas ▾] │
+│ …                             │ 1. Persiana americana [Quitar]│
+└───────────────────────────────┴──────────────────────────────┘
+```
+
+Crítica: en móvil las dos columnas se apilan con **la playlist arriba de los resultados** sería incómodo (hay que bajar para agregar), así que en móvil va primero la búsqueda y después la playlist.
+
+---
+
+## Semillas para HUs propias (logro 🔴)
+
+1. **Escuchar un adelanto de 30 s** de cada canción antes de agregarla (iTunes devuelve `previewUrl`).
+2. **Copiar la playlist como texto** ("1. Canción — Artista (3:33)") para pegarla en WhatsApp.
+3. **Marcar favoritas** dentro de una playlist y filtrar solo favoritas.
