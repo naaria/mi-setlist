@@ -1,7 +1,9 @@
 import { buscarCanciones } from './api.js';
 import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
+  datosParaGuardar, cargarEstado,
 } from './state.js';
+import { guardar, cargar } from './storage.js';
 import { render, mostrarAvisoPlaylist } from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
@@ -11,6 +13,12 @@ const $resultados = document.querySelector('#resultados');
 const $formPlaylist = document.querySelector('#form-playlist');
 const $inputPlaylist = document.querySelector('#input-playlist');
 const $listaPlaylists = document.querySelector('#lista-playlists');
+
+// Regla del contrato: cada cambio de estado persistente termina en guardar() → render().
+function guardarYRenderizar() {
+  guardar(datosParaGuardar());
+  render(getState());
+}
 
 // ===== Búsqueda =====
 
@@ -54,7 +62,7 @@ $resultados.addEventListener('click', (evento) => {
   const boton = evento.target.closest('[data-accion="agregar"]');
   if (!boton) return;
   if (agregarCancion(Number(boton.dataset.track))) {
-    render(getState());
+    guardarYRenderizar();
   }
 });
 
@@ -66,7 +74,7 @@ $formPlaylist.addEventListener('submit', (evento) => {
   mostrarAvisoPlaylist(ok ? '' : error);
   if (!ok) return;
   $formPlaylist.reset();
-  render(getState());
+  guardarYRenderizar();
 });
 
 $inputPlaylist.addEventListener('input', () => mostrarAvisoPlaylist(''));
@@ -75,7 +83,9 @@ $listaPlaylists.addEventListener('click', (evento) => {
   const boton = evento.target.closest('[data-accion="seleccionar"]');
   if (!boton) return;
   seleccionarPlaylist(boton.dataset.id);
-  render(getState());
+  guardarYRenderizar();
 });
 
+// ===== Inicio =====
+cargarEstado(cargar());
 render(getState());

@@ -7,6 +7,8 @@ const $listaPlaylists = document.querySelector('#lista-playlists');
 const $playlistActiva = document.querySelector('#playlist-activa');
 const $avisoPlaylist = document.querySelector('#aviso-playlist');
 
+const formatoFecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
+
 // Los textos vienen de una API externa: se escapan antes de meterlos en innerHTML.
 export function escapar(texto) {
   return String(texto)
@@ -49,6 +51,7 @@ function cancionPlaylistHTML(cancion, indice) {
       <div class="cancion__info">
         <p class="cancion__titulo">${escapar(cancion.titulo)}</p>
         <p class="cancion__meta">${escapar(cancion.artista)} · ${formatearMinSeg(cancion.duracionMs)}</p>
+        <p class="cancion__fecha">agregada el ${formatoFecha.format(cancion.agregadaEn)}</p>
       </div>
     </li>`;
 }

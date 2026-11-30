@@ -10,6 +10,23 @@ let state = {
 
 export const getState = () => state;
 
+// Lo que se persiste: la búsqueda es temporal y no se guarda.
+export function datosParaGuardar() {
+  const { playlists, activaId } = state;
+  return { playlists, activaId };
+}
+
+// Carga lo leído de localStorage. Los constructores de Playlist y Cancion
+// rehidratan las fechas (texto → Date).
+export function cargarEstado(datos) {
+  if (!datos) return;
+  const playlists = datos.playlists.map((p) => new Playlist(p));
+  const activaId = playlists.some((p) => p.id === datos.activaId)
+    ? datos.activaId
+    : playlists[0]?.id ?? null;
+  state = { ...state, playlists, activaId };
+}
+
 export function setBusqueda(cambios) {
   state = { ...state, busqueda: { ...state.busqueda, ...cambios } };
 }
