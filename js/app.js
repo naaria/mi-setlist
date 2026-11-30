@@ -168,6 +168,8 @@ function alternarAdelanto(trackId) {
   setSonando(trackId);
   render(getState());
   reproductor.play().catch((error) => {
+    // AbortError = se pidió otra canción antes de que esta arrancara: es lo esperado.
+    if (error.name === 'AbortError') return;
     // Sin red o el navegador bloqueó el audio: se vuelve a ▶ sin romper nada.
     console.warn('No se pudo reproducir el adelanto:', error);
     if (getState().sonandoTrackId === trackId) detenerAdelanto();
