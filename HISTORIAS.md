@@ -153,3 +153,12 @@ Ideas pedidas a la IA (5, una línea cada una), auditadas igual que las del MVP:
 - Al pulsarlo se copia "Road trip (2 canciones · 8 min)" y debajo una línea por canción: "1. De Música Ligera — Soda Stereo (3:33)", en el orden que estoy viendo.
 - Aparece "¡Copiada!" durante 2 segundos.
 - Si el navegador no deja copiar, aparece "No se pudo copiar" (la app no se rompe).
+
+### HU-P3 — Playlists de ejemplo al entrar ⭐ (implementada)
+**Como** oyente que abre la app por primera vez **quiero** ver playlists ya armadas **para** entender qué hace la app sin tener que buscar nada antes.
+
+- La primera vez que abro la app aparecen 3 playlists armadas desde mis playlists de Apple Music: "road to gringo fumon 🇵🇰🇵🇪" (seleccionada), "working 🥤" y "taylor-morat-onedi-sabrina-olivia".
+- Si ya tenía playlists propias, las de ejemplo se suman sin borrar las mías.
+- Si elimino una playlist de ejemplo y recargo, no vuelve.
+- "Empezar de cero" deja la app vacía (no vuelve a cargar las de ejemplo).
+- Si el archivo de ejemplo no carga, la app funciona igual, solo que sin ellas.

@@ -7,6 +7,7 @@ let state = {
   activaId: null,
   orden: 'recientes',
   datosCorruptos: false,
+  demoCargada: false, // las playlists de ejemplo se agregan una sola vez
   sonandoTrackId: null, // HU-P1: adelanto que está sonando (no se guarda)
   busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '' },
 };
@@ -15,8 +16,8 @@ export const getState = () => state;
 
 // Lo que se persiste: la búsqueda es temporal y no se guarda.
 export function datosParaGuardar() {
-  const { playlists, activaId, orden } = state;
-  return { playlists, activaId, orden };
+  const { playlists, activaId, orden, demoCargada } = state;
+  return { playlists, activaId, orden, demoCargada };
 }
 
 // Carga lo leído de localStorage (ya validado en storage.js). Los constructores
@@ -27,7 +28,18 @@ export function cargarEstado(datos) {
     ? datos.activaId
     : playlists[0]?.id ?? null;
   const orden = ORDENES[datos.orden] ? datos.orden : 'recientes';
-  state = { ...state, playlists, activaId, orden };
+  state = { ...state, playlists, activaId, orden, demoCargada: datos.demoCargada === true };
+}
+
+// Playlists de ejemplo: se agregan las que falten (por nombre) y se marca que ya se
+// cargaron, así no vuelven si la persona las elimina.
+export function agregarPlaylistsDemo(playlistsDemo) {
+  const existe = (nombre) => state.playlists.some((p) => p.nombre.toLowerCase() === nombre.toLowerCase());
+  const nuevas = playlistsDemo.filter((p) => !existe(p.nombre)).map((p) => new Playlist(p));
+  const playlists = [...nuevas, ...state.playlists];
+  // La primera de ejemplo queda a la vista en el home; si no se sumó ninguna, no cambia.
+  const activaId = nuevas[0]?.id ?? state.activaId ?? playlists[0]?.id ?? null;
+  state = { ...state, playlists, activaId, demoCargada: true };
 }
 
 export function marcarDatosCorruptos() {
@@ -36,7 +48,7 @@ export function marcarDatosCorruptos() {
 
 // "Empezar de cero": playlists vacías, la búsqueda actual se conserva.
 export function reiniciar() {
-  state = { ...state, playlists: [], activaId: null, datosCorruptos: false };
+  state = { ...state, playlists: [], activaId: null, datosCorruptos: false, demoCargada: true };
 }
 
 export function setBusqueda(cambios) {

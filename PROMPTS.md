@@ -162,3 +162,12 @@ Revisa mi app en 390 px de ancho y dime qué se rompe visualmente. Solo
 hallazgos, no reescribas el CSS entero.
 ```
 **Resultado:** en móvil los títulos de la playlist se cortaban en "Tren …" por el número + carátula de 56 px. Oculté el número y bajé la carátula a 44 px solo bajo 520 px.
+
+## 2026-11-30 — Asíncrono · HU-P3 Playlists de ejemplo en el home
+**Para qué:** que al abrir la app ya se vean playlists reales (las mías de Apple Music), sin tener que cargarlas por consola.
+**Preguntas de la IA y mis decisiones:**
+- *¿Cómo llevo una playlist de Apple Music a la app sin backend?* → Apple Music no deja leer sus páginas desde el navegador (CORS). Las convertí **una vez** fuera de la app: los ids de Apple Music son los mismos `trackId` de iTunes, y la API `lookup` devuelve carátula, género, duración y adelanto. El resultado vive en `data/playlists-demo.json`, que es un archivo del propio sitio.
+- *¿Si la persona ya tiene playlists?* → Se suman las que falten (por nombre), sin borrar nada, y la primera de ejemplo queda seleccionada.
+- *¿Vuelven si las borro?* → No. Se guarda `demoCargada: true` y no se cargan otra vez. "Empezar de cero" también la deja en `true`.
+- *¿Y si el JSON falla?* → Se valida con la misma `esEstructuraValida()` de `storage.js`; si falla, aviso en consola y la app sigue sin ellas.
+**Resultado:** 31 + 288 + 292 canciones. Apple Music repetía algunas canciones dentro de la misma playlist y la app no admite duplicados, por eso quedan 288 y 292 de 300.

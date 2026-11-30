@@ -17,11 +17,13 @@ Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.
 ```
 index.html          Estructura: búsqueda, panel de playlists y <dialog> de confirmación
 css/styles.css      Tokens en :root, layout en grid, ajustes para móvil
+data/
+└── playlists-demo.json  Playlists de ejemplo (de Apple Music, datos de iTunes lookup)
 js/
 ├── models/
 │   ├── Cancion.js  Modelo de canción (rehidrata agregadaEn → Date)
 │   └── Playlist.js Modelo de playlist (convierte sus canciones en Cancion)
-├── api.js          fetch a iTunes + adaptarCancion(): único archivo que conoce el JSON de iTunes
+├── api.js          fetch a iTunes + adaptarCancion() + carga de las playlists de ejemplo
 ├── state.js        Estado único e inmutable + funciones puras (stats, orden, formato)
 ├── storage.js      localStorage con try/catch + validación de estructura
 ├── ui.js           render() y pedirConfirmacion(); no cambia el estado
@@ -45,6 +47,7 @@ Detalle con criterios de aceptación en [HISTORIAS.md](HISTORIAS.md) · plan en 
 | HU09 | Datos corruptos → "Empezar de cero" | 2 | ✅ |
 | **HU-P1** | **Escuchar un adelanto de 30 s** (propia) | Asíncrono | ✅ |
 | HU-P2 | Copiar la playlist como texto (propia) | — | Definida |
+| **HU-P3** | **Playlists de ejemplo al entrar** (propia) | Asíncrono | ✅ |
 
 <p>
   <img src="docs/playlist-stats.png" alt="Playlist Road trip con duración total, estadísticas y orden" width="360">

@@ -24,6 +24,14 @@ function adaptarCancion(item) {
   });
 }
 
+// Playlists de ejemplo (sacadas de Apple Music con la API de lookup de iTunes).
+// Es un archivo del propio sitio: misma app, sin backend.
+export async function cargarPlaylistsDemo() {
+  const respuesta = await fetch('data/playlists-demo.json');
+  if (!respuesta.ok) throw new Error(`No se pudieron cargar las playlists de ejemplo (${respuesta.status})`);
+  return respuesta.json();
+}
+
 export async function buscarCanciones(termino) {
   const params = new URLSearchParams({ term: termino, entity: 'song', limit: '10' });
 

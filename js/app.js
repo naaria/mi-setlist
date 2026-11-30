@@ -1,11 +1,11 @@
-import { buscarCanciones } from './api.js';
+import { buscarCanciones, cargarPlaylistsDemo } from './api.js';
 import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
   datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
-  setSonando, buscarCancionPorTrack,
+  setSonando, buscarCancionPorTrack, agregarPlaylistsDemo,
 } from './state.js';
-import { guardar, cargar, borrar } from './storage.js';
+import { guardar, cargar, borrar, esEstructuraValida } from './storage.js';
 import { render, mostrarAvisoPlaylist, pedirConfirmacion } from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
@@ -194,7 +194,24 @@ document.querySelector('#aviso-datos').addEventListener('click', (evento) => {
 });
 
 // ===== Inicio =====
-const lectura = cargar();
-if (lectura.estado === 'ok') cargarEstado(lectura.datos);
-if (lectura.estado === 'corrupto') marcarDatosCorruptos();
-render(getState());
+async function iniciar() {
+  const lectura = cargar();
+  if (lectura.estado === 'ok') cargarEstado(lectura.datos);
+  if (lectura.estado === 'corrupto') marcarDatosCorruptos();
+
+  // La primera vez se suman las playlists de ejemplo. Si fallan, la app sigue igual.
+  if (!getState().datosCorruptos && !getState().demoCargada) {
+    try {
+      const demo = await cargarPlaylistsDemo();
+      if (!esEstructuraValida(demo)) throw new Error('El archivo de ejemplo no tiene la estructura esperada');
+      agregarPlaylistsDemo(demo.playlists);
+      guardarYRenderizar();
+      return;
+    } catch (error) {
+      console.warn('Sin playlists de ejemplo:', error);
+    }
+  }
+  render(getState());
+}
+
+iniciar();

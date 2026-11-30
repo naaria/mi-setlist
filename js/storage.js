@@ -45,7 +45,7 @@ function esPlaylistValida(p) {
     && p.canciones.every(esCancionValida);
 }
 
-function esEstructuraValida(datos) {
+export function esEstructuraValida(datos) {
   return typeof datos === 'object' && datos !== null && !Array.isArray(datos)
     && Array.isArray(datos.playlists)
     && datos.playlists.every(esPlaylistValida)
