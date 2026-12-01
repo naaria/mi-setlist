@@ -7,7 +7,7 @@ Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.
 ![Búsqueda de "Soda Stereo" con resultados y la playlist Road trip](docs/busqueda.png)
 
 ## Diseño
-Interfaz al estilo **iOS en modo claro** (colores de sistema, alerta y control segmentado de iOS) con la tipografía **Open Sauce Sans Light**. Cada canción es un **estuche de CD**: al pasar el mouse el disco se asoma, y cuando suena el adelanto sale del estuche girando.
+Interfaz al estilo **iOS en modo claro** (colores de sistema, alerta y control segmentado de iOS) con la tipografía **Open Sauce Sans Light**. Cada canción es un **estuche de CD**: al pasar el mouse el disco se asoma, y cuando suena el adelanto sale del estuche girando. La playlist se puede ver en **grilla** o en **estante**: los estuches de canto y solapados, como al ojear CDs en una tienda; el que eliges se abre y muestra su ficha.
 
 ## Stack
 - HTML, CSS y JavaScript vanilla con **módulos ESM** (sin librerías, sin build, sin backend)

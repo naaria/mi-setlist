@@ -51,7 +51,8 @@ export function esEstructuraValida(datos) {
     && Array.isArray(datos.playlists)
     && datos.playlists.every(esPlaylistValida)
     && (datos.activaId === null || datos.activaId === undefined || typeof datos.activaId === 'string')
-    && (datos.orden === undefined || typeof datos.orden === 'string');
+    && (datos.orden === undefined || typeof datos.orden === 'string')
+    && (datos.vista === undefined || typeof datos.vista === 'string');
 }
 
 // Devuelve { estado: 'vacio' } | { estado: 'ok', datos } | { estado: 'corrupto' }.

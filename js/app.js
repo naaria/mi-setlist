@@ -4,6 +4,7 @@ import {
   datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
   setSonando, buscarCancionPorTrack, agregarPlaylistsDemo, DEMO_VERSION,
+  setVista, elegirEnEstante,
 } from './state.js';
 import { guardar, cargar, borrar, esEstructuraValida } from './storage.js';
 import { render, mostrarAvisoPlaylist, pedirConfirmacion } from './ui.js';
@@ -142,10 +143,21 @@ document.querySelector('#playlist-activa').addEventListener('click', async (even
 
 // El control segmentado se vuelve a pintar en cada render: se escucha en el contenedor.
 document.querySelector('#playlist-activa').addEventListener('change', (evento) => {
-  if (evento.target.name !== 'orden') return;
-  setOrden(evento.target.value);
+  const { name, value } = evento.target;
+  if (name === 'orden') setOrden(value);
+  else if (name === 'vista') setVista(value);
+  else return;
   guardarYRenderizar();
-  document.querySelector('input[name="orden"]:checked')?.focus();
+  document.querySelector(`input[name="${name}"]:checked`)?.focus();
+});
+
+// Estantería: elegir un estuche solo cambia qué ficha se ve (no se guarda).
+document.querySelector('#playlist-activa').addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-accion="elegir"]');
+  if (!boton) return;
+  elegirEnEstante(boton.dataset.id);
+  render(getState());
+  document.querySelector(`[data-accion="elegir"][data-id="${boton.dataset.id}"]`)?.focus({ preventScroll: true });
 });
 
 // ===== HU-P1: adelantos de 30 s =====

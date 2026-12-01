@@ -6,6 +6,8 @@ let state = {
   playlists: [],
   activaId: null,
   orden: 'recientes',
+  vista: 'grilla', // 'grilla' | 'estante' (se guarda)
+  elegidaId: null, // canción abierta en la estantería (no se guarda)
   datosCorruptos: false,
   demoVersion: 0, // versión de las playlists de ejemplo ya aplicada (0 = nunca)
   sonandoTrackId: null, // HU-P1: adelanto que está sonando (no se guarda)
@@ -16,8 +18,8 @@ export const getState = () => state;
 
 // Lo que se persiste: la búsqueda es temporal y no se guarda.
 export function datosParaGuardar() {
-  const { playlists, activaId, orden, demoVersion } = state;
-  return { playlists, activaId, orden, demoVersion };
+  const { playlists, activaId, orden, vista, demoVersion } = state;
+  return { playlists, activaId, orden, vista, demoVersion };
 }
 
 // Carga lo leído de localStorage (ya validado en storage.js). Los constructores
@@ -30,7 +32,8 @@ export function cargarEstado(datos) {
   const orden = ORDENES[datos.orden] ? datos.orden : 'recientes';
   // Compatibilidad: antes se guardaba demoCargada: true (equivale a la versión 1, sin portadas).
   const demoVersion = Number.isInteger(datos.demoVersion) ? datos.demoVersion : datos.demoCargada === true ? 1 : 0;
-  state = { ...state, playlists, activaId, orden, demoVersion };
+  const vista = VISTAS[datos.vista] ? datos.vista : 'grilla';
+  state = { ...state, playlists, activaId, orden, vista, demoVersion };
 }
 
 // v1: las 3 playlists de Apple Music · v2: + sus fotos de portada
@@ -129,6 +132,21 @@ export function ordenarCanciones(canciones, orden) {
 
 export function setOrden(orden) {
   if (ORDENES[orden]) state = { ...state, orden };
+}
+
+// ===== Vista: grilla de estuches o estantería =====
+
+export const VISTAS = {
+  grilla: { corta: 'Grilla' },
+  estante: { corta: 'Estante' },
+};
+
+export function setVista(vista) {
+  if (VISTAS[vista]) state = { ...state, vista };
+}
+
+export function elegirEnEstante(cancionId) {
+  state = { ...state, elegidaId: cancionId };
 }
 
 // ===== Playlists =====

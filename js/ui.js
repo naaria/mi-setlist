@@ -1,4 +1,4 @@
-import { formatearMinSeg, calcularStats, ordenarCanciones, ORDENES } from './state.js';
+import { formatearMinSeg, calcularStats, ordenarCanciones, ORDENES, VISTAS } from './state.js';
 
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
 const $resultados = document.querySelector('#resultados');
@@ -26,17 +26,22 @@ export function escapar(texto) {
 const caratulaGrande = (url) => String(url).replace(/\/\d+x\d+bb\./, '/400x400bb.');
 
 // ===== Estuche de CD =====
+function cajaHTML(portada) {
+  return `
+      <span class="estuche__caja" aria-hidden="true">
+        <span class="estuche__bisagra"></span>
+        ${portada.html}
+        <span class="estuche__brillo"></span>
+      </span>`;
+}
+
 // Capas: el disco (detrás, se asoma al pasar el mouse y sale girando cuando suena),
 // la caja con su bisagra, la portada y el brillo del plástico encima.
 function estucheHTML({ portada, sonando = false, extra = '', clase = '' }) {
   return `
     <div class="estuche ${sonando ? 'estuche--sonando' : ''} ${clase}">
       <span class="estuche__disco" aria-hidden="true"><span class="disco">${portada.disco ?? ''}</span></span>
-      <span class="estuche__caja" aria-hidden="true">
-        <span class="estuche__bisagra"></span>
-        ${portada.html}
-        <span class="estuche__brillo"></span>
-      </span>
+      ${cajaHTML(portada)}
       ${extra}
     </div>`;
 }
@@ -202,7 +207,78 @@ function selectorOrdenHTML(orden) {
     </div>`;
 }
 
-function renderPlaylistActiva(activa, orden, sonandoTrackId) {
+const ICONOS_VISTA = {
+  grilla: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>',
+  estante: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18v1.5H3zM4 6l3-1.5V19H4zM8.5 5l3-1.5V19h-3zM13 4l3-1.5V19h-3zM17.5 3l3-1.5V19h-3z"/></svg>',
+};
+
+function selectorVistaHTML(vista) {
+  const opciones = Object.entries(VISTAS)
+    .map(([valor, { corta }]) => `
+      <label class="segmentado__opcion">
+        <input type="radio" name="vista" value="${valor}" ${valor === vista ? 'checked' : ''}>
+        <span>${ICONOS_VISTA[valor]}${corta}</span>
+      </label>`)
+    .join('');
+  return `<div class="segmentado segmentado--vista" role="radiogroup" aria-label="Vista">${opciones}</div>`;
+}
+
+// ===== Estantería =====
+// Los estuches quedan de canto y solapados, como al ojear CDs en una tienda.
+// El elegido se abre y debajo aparece su ficha con ▶ y Quitar.
+function estanteHTML(ordenadas, elegida, sonandoTrackId) {
+  const items = ordenadas.map((c, i) => {
+    const esElegida = c.id === elegida.id;
+    const suena = c.trackId === sonandoTrackId;
+    return `
+      <li class="estante__item ${esElegida ? 'estante__item--elegido' : ''} ${suena ? 'estante__item--sonando' : ''}">
+        <button type="button" class="estante__estuche" data-accion="elegir" data-id="${c.id}"
+                aria-pressed="${esElegida}" aria-label="${i + 1}. ${escapar(c.titulo)}, de ${escapar(c.artista)}">
+          ${cajaHTML(portadaCancion(c))}
+        </button>
+      </li>`;
+  }).join('');
+
+  const posicion = ordenadas.indexOf(elegida) + 1;
+  return `
+    <div class="estante" data-estante>
+      <ol class="estante__fila">${items}</ol>
+    </div>
+    <div class="estante__detalle" aria-live="polite">
+      ${estucheHTML({
+        portada: portadaCancion(elegida),
+        sonando: elegida.trackId === sonandoTrackId,
+        extra: botonAdelantoHTML(elegida, sonandoTrackId),
+        clase: 'estuche--detalle',
+      })}
+      <div class="estante__info">
+        <p class="activa__etiqueta">${posicion} de ${ordenadas.length}</p>
+        <p class="estante__titulo">${escapar(elegida.titulo)}</p>
+        <p class="cancion__meta">${escapar(elegida.artista)} · ${formatearMinSeg(elegida.duracionMs)} · ${escapar(elegida.genero)}</p>
+        <p class="cancion__fecha">agregada el ${formatoFecha.format(elegida.agregadaEn)}</p>
+        <button type="button" class="btn btn--chico btn--peligro" data-accion="quitar"
+                data-id="${elegida.id}" aria-label="Quitar ${escapar(elegida.titulo)}">Quitar</button>
+      </div>
+    </div>`;
+}
+
+function cancionesHTML(activa, orden, vista, elegidaId, sonandoTrackId) {
+  const ordenadas = ordenarCanciones(activa.canciones, orden);
+  if (vista === 'estante') {
+    // Si la elegida ya no existe (la quitaron, cambió de playlist) se abre la primera.
+    const elegida = ordenadas.find((c) => c.id === elegidaId) ?? ordenadas[0];
+    return estanteHTML(ordenadas, elegida, sonandoTrackId);
+  }
+  return `<ol class="lista-canciones">${ordenadas.map((c, i) => cancionPlaylistHTML(c, i, sonandoTrackId)).join('')}</ol>`;
+}
+
+function renderPlaylistActiva(activa, { orden, vista, elegidaId }, sonandoTrackId) {
+  // Al volver a pintar, la estantería conserva su desplazamiento horizontal.
+  const estanteAnterior = $playlistActiva.querySelector('[data-estante]');
+  const scrollAnterior = estanteAnterior?.scrollLeft ?? 0;
+  const mismaPlaylist = $playlistActiva.dataset.id === activa?.id;
+  $playlistActiva.dataset.id = activa?.id ?? '';
+
   if (!activa) {
     $playlistActiva.innerHTML = '<p class="vacio">Crea tu primera playlist para empezar a agregar canciones.</p>';
     return;
@@ -221,10 +297,13 @@ function renderPlaylistActiva(activa, orden, sonandoTrackId) {
       </div>
       ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
-        ? `${selectorOrdenHTML(orden)}
-           <ol class="lista-canciones">${ordenarCanciones(activa.canciones, orden).map((c, i) => cancionPlaylistHTML(c, i, sonandoTrackId)).join('')}</ol>`
+        ? `<div class="controles">${selectorOrdenHTML(orden)}${selectorVistaHTML(vista)}</div>
+           ${cancionesHTML(activa, orden, vista, elegidaId, sonandoTrackId)}`
         : '<p class="vacio">Agrega canciones desde la búsqueda.</p>'}
     </div>`;
+
+  const estante = $playlistActiva.querySelector('[data-estante]');
+  if (estante && estanteAnterior && mismaPlaylist) estante.scrollLeft = scrollAnterior;
 }
 
 export function mostrarAvisoPlaylist(mensaje = '') {
@@ -249,7 +328,7 @@ export function render(state) {
   renderAvisoDatos(state.datosCorruptos);
   renderBusqueda(state.busqueda, activa, state.sonandoTrackId);
   renderPlaylists(state.playlists, state.activaId);
-  renderPlaylistActiva(activa, state.orden, state.sonandoTrackId);
+  renderPlaylistActiva(activa, state, state.sonandoTrackId);
 }
 
 // ===== Modal de confirmación propio (nada de confirm()) =====

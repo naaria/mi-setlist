@@ -543,3 +543,102 @@ strong { font-weight: 600; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ===== Controles: orden + vista ===== */
+.controles { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem 1rem; margin-top: 1.5rem; }
+.controles .orden { margin-top: 0; flex: 1 1 320px; }
+.segmentado--vista { flex: 0 0 auto; min-width: 0; }
+.segmentado--vista span { display: flex; align-items: center; gap: .35rem; padding-inline: .75rem; }
+.segmentado--vista svg { width: .95rem; height: .95rem; fill: currentColor; }
+
+/* ===== Estantería ===== */
+.estante {
+  margin-top: 1.25rem;
+  padding: 2.25rem 1.5rem 2.75rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  border-radius: 18px;
+  /* el "piso" gris claro de la referencia */
+  background:
+    radial-gradient(120% 60% at 50% 100%, rgba(0, 0, 0, .06), transparent 70%),
+    linear-gradient(180deg, #f6f6f9 0%, #e4e4ea 100%);
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+}
+.estante__fila {
+  list-style: none;
+  margin: 0;
+  padding: 0 150px 0 4px;
+  display: flex;
+  align-items: flex-end;
+  width: max-content;
+}
+.estante__item {
+  flex: 0 0 auto;
+  width: 160px;
+  margin-right: -112px; /* solapados: de cada estuche se ve la bisagra y el borde de la portada */
+  transition: margin .45s var(--curva);
+}
+.estante__item:hover { margin-right: -70px; }
+.estante__item--elegido { margin-right: -8px; }
+
+.estante__estuche {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 142 / 125;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform: perspective(1100px) rotateY(-62deg);
+  transform-origin: left center;
+  transition: transform .45s var(--curva), filter .45s;
+  filter: drop-shadow(10px 14px 10px rgba(0, 0, 0, .18));
+}
+.estante__estuche .estuche__caja { transform: none; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 1px rgba(0, 0, 0, .16); }
+.estante__item:hover .estante__estuche { transform: perspective(1100px) rotateY(-44deg) translateY(-6px); }
+.estante__item--elegido .estante__estuche {
+  transform: perspective(1100px) rotateY(-12deg) translateY(-14px);
+  filter: drop-shadow(14px 22px 16px rgba(0, 0, 0, .25));
+}
+.estante__estuche:focus-visible { outline: 3px solid rgba(0, 122, 255, .45); outline-offset: 4px; }
+.estante__item--sonando .estante__estuche .estuche__caja { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 0 0 2px var(--tinte); }
+
+/* Ficha de la canción elegida */
+.estante__detalle {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 4.25rem; /* espacio para que el disco salga sin tapar el texto */
+  align-items: center;
+  margin-top: 1rem;
+  padding: 1.25rem 1.5rem;
+  border-radius: 18px;
+  background: var(--relleno-2);
+}
+.estuche--detalle .estuche__caja { transform: rotateY(-8deg); }
+.estuche--detalle.estuche--sonando .estuche__disco { transform: translateX(40%) !important; }
+.estante__detalle:hover .estuche--detalle .estuche__disco { transform: translateX(22%); }
+.estante__detalle .estuche__play { opacity: 1; transform: scale(1); }
+.estante__info { min-width: 0; display: grid; justify-items: start; gap: .15rem; }
+.estante__info .cancion__meta,
+.estante__info .cancion__fecha { max-width: 100%; }
+.estante__titulo {
+  margin: 0;
+  font-size: 1.35rem;
+  font-weight: 300;
+  letter-spacing: -.015em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.estante__info .btn { margin-top: .5rem; }
+
+@media (max-width: 560px) {
+  .estante { margin-inline: -.25rem; padding: 1.75rem 1rem 2.25rem; }
+  .estante__item { width: 130px; margin-right: -92px; }
+  .estante__item--elegido { margin-right: -6px; }
+  .estante__detalle { grid-template-columns: 110px minmax(0, 1fr); gap: 3.25rem; padding: 1rem; }
+  .segmentado--vista { flex: 1 1 100%; }
+  .stat dd { font-size: 1rem; white-space: normal; }
+  .stat--destacado dd { font-size: 1.4rem; }
+}

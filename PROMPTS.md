@@ -187,3 +187,12 @@ hallazgos, no reescribas el CSS entero.
 - El estuche es **CSS puro**, sin imágenes extra: caja con proporción real (142 × 125 mm), bisagra con ranuras (`repeating-linear-gradient`), brillo de plástico y una leve rotación 3D como en la referencia. El disco iridiscente (`conic-gradient`) se asoma en hover y sale girando cuando suena el adelanto.
 - Las carátulas de iTunes vienen en 100×100; para el estuche pido 400×400 cambiando el tamaño en la URL.
 **Hallazgo al probar en móvil:** los paneles medían 403 px en una pantalla de 390. Causa: un ítem de grid no se encoge por debajo de su contenido (`min-width: auto`). Arreglo: `.layout > * { min-width: 0 }`.
+
+## 2026-11-30 — Vista de estantería
+**Para qué:** que la playlist también se pueda ver como la referencia: una fila de estuches de CD de canto.
+**Decisiones:**
+- Segundo control segmentado **Grilla · Estante** junto a "Ordenar por". La vista **se guarda** (`vista` en localStorage, validada en `storage.js`); la grilla sigue por defecto porque con 288 canciones deja leer más títulos a la vez.
+- En la estantería cada estuche está girado `rotateY(-62deg)` y solapado con margen negativo: se ve la bisagra y el borde de la portada. Al pasar el mouse se abre un poco; el **elegido** se abre del todo y debajo aparece su ficha (▶, título, artista, duración, género, Quitar).
+- La canción elegida (`elegidaId`) es estado **temporal**: no se guarda. Si la quitan o cambio de playlist, se abre la primera.
+- Problema encontrado: cada `render()` reemplaza el HTML y la estantería volvía al inicio al elegir un estuche. Arreglo: `renderPlaylistActiva` lee `scrollLeft` antes de pintar y lo restaura después (solo si es la misma playlist).
+- El orden (Recientes, Título…) aplica igual a la estantería, y Quitar usa el mismo modal propio.
