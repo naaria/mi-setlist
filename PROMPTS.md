@@ -239,3 +239,13 @@ hallazgos, no reescribas el CSS entero.
 - Cambiar de playlist o de orden vuelve a 60.
 - Detalle encontrado: cada `render()` crea un botón nuevo y el observador quedaba mirando el viejo. Arreglo: todos los `render(getState())` de `app.js` pasan por `pintar()`, que vuelve a observar el botón.
 **Medición (playlist sintética de 1100):** re-render con 60 visibles ≈ 58 ms; con las 1100 pintadas, más de 1,4 s.
+
+## 2026-11-30 — "working" y "taylor-morat" completas (1000+ canciones)
+**Problema:** la página pública de Apple Music entrega solo las primeras **300** canciones; las siguientes exigen una credencial de desarrollador de Apple, que no corresponde usar.
+**Solución:**
+1. Leí las playlists **desde la app Música de mi Mac** (JavaScript for Automation): nombre, artista, álbum y duración de las 1023 + 578 canciones.
+2. Las que ya estaban (primeras 300) se reutilizan; el resto se busca en la **API de búsqueda de iTunes** por nombre + artista, eligiendo la coincidencia con mejor título, artista, álbum y duración. Respetando el límite (~1 consulta cada 3 s) tardó ~1 h; el script guarda avance y espera si recibe 403.
+3. Segunda pasada para las que faltaban (título sin "feat.", primer artista, tiendas PE y US).
+4. **Auditoría de la IA… y de mi script:** revisé las coincidencias y descarté las que eran **otra versión** (remix, acústica, en vivo, en portugués) cuando el original no lo decía. "Paparazzi" de Lady Gaga, por ejemplo, solo aparecía como remix.
+**Resultado:** working 903 canciones únicas (55 h 50 min), taylor-morat 414 (25 h); 38 y 7 sin coincidencia en el catálogo público de iTunes. La diferencia restante son canciones repetidas en mis propias playlists (la app no admite duplicados).
+**En la app:** `DEMO_VERSION = 4`. Quien ya tenía "working" con 288 recibe las canciones que faltan al final (por `trackId`), sin perder las suyas.
