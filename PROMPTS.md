@@ -220,3 +220,13 @@ hallazgos, no reescribas el CSS entero.
 **Qué pasó:** después de publicar, en mi Chrome la app se veía sin estilos: botones gigantes, lista con viñetas, sin carrusel.
 **Causa:** GitHub Pages manda `cache-control: max-age=600`. Mi navegador tenía el CSS y el JS de la versión anterior guardados y los mezcló con el HTML nuevo (que ya usaba clases y módulos nuevos).
 **Arreglo:** versión en las URLs (`styles.css?v=…`, `app.js?v=…`) y un **import map** que aplica la misma versión a cada módulo que importa `app.js` (si no, `./ui.js` seguiría saliendo de la caché). El JSON de ejemplo se pide con `cache: 'no-cache'`. Al publicar un cambio se sube el número de versión.
+
+## 2026-11-30 — HU-P2 implementada + Radio Oxígeno no sonaba
+**HU-P2 (copiar como texto):**
+- El texto se arma con una **función pura** en `state.js` (`playlistComoTexto`), que reutiliza `calcularStats` y `ordenarCanciones`: copia en el orden que estoy viendo.
+- `navigator.clipboard.writeText` va en `try/catch`: sin permiso, el botón dice "No se pudo copiar" y la app sigue. La confirmación "¡Copiada!" dura 2 s en el mismo botón.
+
+**Bug: Radio Oxígeno no sonaba.**
+- Causa: su señal es **HLS** (`live.m3u8`). Safari lo reproduce nativo; Chrome en escritorio no (necesitaría una librería, y el contrato las prohíbe).
+- Arreglo 1: Oxígeno usa Mediastream, que ofrece la **misma señal sin HLS** cambiando `live.m3u8` por `icecast.audio` (lo comprobé con `curl`: devuelve audio AAC y permite CORS para mi sitio).
+- Arreglo 2: para el resto de emisoras HLS, `api.js` pregunta al navegador `canPlayType('application/vnd.apple.mpegurl')`. Si no puede, esas emisoras no se muestran en vez de fallar al pulsarlas.

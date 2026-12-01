@@ -5,10 +5,12 @@ import {
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
   setSonando, buscarCancionPorTrack, agregarPlaylistsDemo, DEMO_VERSION,
   setVista, elegirEnEstante, setSeccion, setRadio, setSonandoRadio, getEmisora,
-  ordenarCanciones, formatearMinSeg,
+  ordenarCanciones, formatearMinSeg, playlistComoTexto,
 } from './state.js';
 import { guardar, cargar, borrar, esEstructuraValida } from './storage.js';
-import { render, mostrarAvisoPlaylist, pedirConfirmacion, actualizarTiempo } from './ui.js';
+import {
+  render, mostrarAvisoPlaylist, pedirConfirmacion, actualizarTiempo, mostrarCopiado,
+} from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
 const $inputBusqueda = document.querySelector('#input-busqueda');
@@ -134,6 +136,18 @@ document.querySelector('#playlist-activa').addEventListener('click', async (even
     if (!confirmado) return;
     quitarCancion(cancion.id);
     guardarYRenderizar();
+    return;
+  }
+
+  if (evento.target.closest('[data-accion="copiar-playlist"]')) {
+    try {
+      await navigator.clipboard.writeText(playlistComoTexto(activa, getState().orden));
+      mostrarCopiado(true);
+    } catch (error) {
+      // Sin permiso de portapapeles o sitio sin https: se avisa y la app sigue.
+      console.warn('No se pudo copiar:', error);
+      mostrarCopiado(false);
+    }
     return;
   }
 

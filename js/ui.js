@@ -350,9 +350,12 @@ function renderPlaylistActiva(activa, { orden, vista, elegidaId }, sonandoTrackI
           <p class="activa__etiqueta">Playlist</p>
           <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
         </div>
-        <button type="button" class="btn btn--chico btn--peligro" data-accion="eliminar-playlist">
-          Eliminar playlist
-        </button>
+        <div class="detalle__acciones">
+          ${activa.canciones.length ? '<button type="button" class="btn btn--chico btn--tinte" data-accion="copiar-playlist">Copiar como texto</button>' : ''}
+          <button type="button" class="btn btn--chico btn--peligro" data-accion="eliminar-playlist">
+            Eliminar playlist
+          </button>
+        </div>
       </div>
       ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
@@ -547,4 +550,17 @@ export function pedirConfirmacion({ titulo, mensaje, textoConfirmar = 'Confirmar
     $modal.showModal();
     $modal.querySelector('[data-respuesta="no"]').focus();
   });
+}
+
+// HU-P2: confirmación breve en el mismo botón ("¡Copiada!" / "No se pudo copiar").
+export function mostrarCopiado(ok) {
+  const $boton = document.querySelector('[data-accion="copiar-playlist"]');
+  if (!$boton) return;
+  $boton.textContent = ok ? '¡Copiada!' : 'No se pudo copiar';
+  $boton.classList.toggle('btn--ok', ok);
+  setTimeout(() => {
+    if (!$boton.isConnected) return;
+    $boton.textContent = 'Copiar como texto';
+    $boton.classList.remove('btn--ok');
+  }, 2000);
 }

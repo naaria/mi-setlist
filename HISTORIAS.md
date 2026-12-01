@@ -146,7 +146,7 @@ Ideas pedidas a la IA (5, una línea cada una), auditadas igual que las del MVP:
 
 *Por qué esta:* es la que yo usaría: buscando "Soda Stereo" salen versiones en vivo, remasterizadas y de 8 minutos, y la carátula no basta para saber cuál es. iTunes ya trae `previewUrl`, así que no necesita backend ni otra API.
 
-### HU-P2 — Copiar la playlist como texto
+### HU-P2 — Copiar la playlist como texto ⭐ (implementada)
 **Como** oyente **quiero** copiar mi playlist como texto **para** pegarla en un chat y compartirla.
 
 - La playlist activa tiene el botón **Copiar como texto**.

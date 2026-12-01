@@ -40,7 +40,8 @@ export function cargarEstado(datos) {
 }
 
 // v1: las 3 playlists de Apple Music · v2: sus portadas · v3: "road to arequipa"
-export const DEMO_VERSION = 3;
+// v4: "working" y "taylor-morat…" completas (la web de Apple solo daba las primeras 300)
+export const DEMO_VERSION = 4;
 
 // Playlists de ejemplo. Cada una trae la versión en que se sumó al archivo:
 // - Se agregan las que son más nuevas que la versión ya aplicada y no existen (por nombre).
@@ -50,7 +51,18 @@ export function agregarPlaylistsDemo(playlistsDemo) {
   const mismoNombre = (a, b) => a.toLowerCase() === b.toLowerCase();
   const conPortada = state.playlists.map((p) => {
     const demo = playlistsDemo.find((d) => mismoNombre(d.nombre, p.nombre));
-    return !p.portada && demo?.portada ? new Playlist({ ...p, portada: demo.portada }) : p;
+    if (!demo) return p;
+    // Si la playlist de ejemplo creció en una versión nueva, se suman las canciones que faltan
+    // (por trackId) al final, sin tocar las que la persona ya tiene.
+    const faltan = (demo.version ?? 1) > state.demoVersion
+      ? demo.canciones.filter((c) => !p.canciones.some((x) => x.trackId === c.trackId))
+      : [];
+    if (!faltan.length && (p.portada || !demo.portada)) return p;
+    return new Playlist({
+      ...p,
+      portada: p.portada || demo.portada || '',
+      canciones: [...p.canciones, ...faltan],
+    });
   });
   const nuevas = playlistsDemo
     .filter((d) => (d.version ?? 1) > state.demoVersion)
@@ -255,3 +267,12 @@ export function setSonandoRadio(emisora) {
 }
 
 export const getEmisora = (id) => state.radio.emisoras.find((e) => e.id === id) ?? null;
+
+// ===== HU-P2: copiar la playlist como texto =====
+// "Road trip (2 canciones · 8 min)" + una línea por canción, en el orden que se está viendo.
+export function playlistComoTexto(playlist, orden) {
+  const { cantidad, duracion } = calcularStats(playlist);
+  const lineas = ordenarCanciones(playlist.canciones, orden)
+    .map((c, i) => `${i + 1}. ${c.titulo} — ${c.artista} (${formatearMinSeg(c.duracionMs)})`);
+  return [`${playlist.nombre} (${cantidad} ${cantidad === 1 ? 'canción' : 'canciones'} · ${duracion})`, ...lineas].join('\n');
+}

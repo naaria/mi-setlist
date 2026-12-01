@@ -1167,3 +1167,5 @@ body {
 @media (max-width: 400px) {
   .capsula__tab svg { display: none; }
 }
+
+.detalle__acciones { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }

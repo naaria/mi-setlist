@@ -54,7 +54,7 @@ Detalle con criterios de aceptación en [HISTORIAS.md](HISTORIAS.md) · plan en 
 | HU08 | Ordenar la playlist | 2 | ✅ |
 | HU09 | Datos corruptos → "Empezar de cero" | 2 | ✅ |
 | **HU-P1** | **Escuchar un adelanto de 30 s** (propia) | Asíncrono | ✅ |
-| HU-P2 | Copiar la playlist como texto (propia) | — | Definida |
+| **HU-P2** | **Copiar la playlist como texto** (propia) | Asíncrono | ✅ |
 | **HU-P3** | **Playlists de ejemplo al entrar** (propia) | Asíncrono | ✅ |
 | **HU-P4** | **Radio en vivo** (propia) | Asíncrono | ✅ |
 

@@ -76,6 +76,19 @@ const PARAMS_RADIO = {
   noticias: { tag: 'noticias' },
 };
 
+// Chrome en escritorio no reproduce HLS (.m3u8) sin librerías; Safari sí.
+const REPRODUCE_HLS = new Audio().canPlayType('application/vnd.apple.mpegurl') !== '';
+
+// Devuelve una URL que este navegador pueda reproducir, o null.
+function streamReproducible(item) {
+  const url = item.url_resolved;
+  // Mediastream (Oxígeno y otras radios peruanas) ofrece la misma señal sin HLS en /icecast.audio.
+  const mediastream = url.match(/^(https:\/\/mdstrm\.com\/audio\/[a-z0-9]+)\/live\.m3u8/i);
+  if (mediastream) return `${mediastream[1]}/icecast.audio`;
+  const esHls = item.hls === 1 || /\.m3u8(\?|$)/i.test(url);
+  return esHls && !REPRODUCE_HLS ? null : url;
+}
+
 function adaptarEmisora(item) {
   return new Emisora({
     id: item.stationuuid,
@@ -84,7 +97,7 @@ function adaptarEmisora(item) {
     etiquetas: item.tags.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 3),
     // Solo logos https: en GitHub Pages una imagen http se bloquea por contenido mixto.
     logo: item.favicon.startsWith('https://') ? item.favicon : '',
-    stream: item.url_resolved,
+    stream: streamReproducible(item),
     codec: item.codec,
     bitrate: item.bitrate,
   });
@@ -120,7 +133,7 @@ export async function buscarEmisoras(filtro) {
   // Solo señales https (un audio http se bloquea en un sitio https) y sin nombres repetidos.
   const vistos = new Set();
   return datos
-    .filter((item) => item.url_resolved?.startsWith('https://') && item.name?.trim())
+    .filter((item) => item.url_resolved?.startsWith('https://') && item.name?.trim() && streamReproducible(item))
     .filter((item) => {
       const clave = item.name.trim().toLowerCase();
       if (vistos.has(clave)) return false;
