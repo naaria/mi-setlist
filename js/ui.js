@@ -3,6 +3,8 @@ import { formatearMinSeg, calcularStats, ordenarCanciones, ORDENES, VISTAS } fro
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
 const $resultados = document.querySelector('#resultados');
 const $btnBuscar = document.querySelector('#btn-buscar');
+const $panelResultados = document.querySelector('#panel-resultados');
+const $tituloResultados = document.querySelector('#titulo-resultados');
 const $listaPlaylists = document.querySelector('#lista-playlists');
 const $playlistActiva = document.querySelector('#playlist-activa');
 const $avisoPlaylist = document.querySelector('#aviso-playlist');
@@ -155,6 +157,11 @@ function estadoBusquedaHTML(busqueda) {
 }
 
 function renderBusqueda(busqueda, activa, sonandoTrackId) {
+  // Sin búsqueda, la tira de resultados no ocupa espacio.
+  $panelResultados.hidden = busqueda.estado === 'inicial';
+  $tituloResultados.textContent = busqueda.estado === 'ok'
+    ? `${busqueda.resultados.length} resultados para «${busqueda.termino}»`
+    : 'Buscar';
   const { clase, html } = estadoBusquedaHTML(busqueda);
   $estadoBusqueda.className = clase;
   $estadoBusqueda.innerHTML = html;
@@ -294,8 +301,8 @@ function renderPlaylistActiva(activa, { orden, vista, elegidaId }, sonandoTrackI
             Eliminar playlist
           </button>
         </div>
+        ${statsHTML(calcularStats(activa))}
       </div>
-      ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
         ? `<div class="controles">${selectorOrdenHTML(orden)}${selectorVistaHTML(vista)}</div>
            ${cancionesHTML(activa, orden, vista, elegidaId, sonandoTrackId)}`

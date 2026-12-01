@@ -73,6 +73,13 @@ $formBusqueda.addEventListener('submit', (evento) => {
   buscar($inputBusqueda.value);
 });
 
+document.querySelector('[data-accion="cerrar-busqueda"]').addEventListener('click', () => {
+  setBusqueda({ estado: 'inicial', termino: '', resultados: [], mensaje: '' });
+  sincronizarAdelanto();
+  render(getState());
+  $inputBusqueda.focus();
+});
+
 $estadoBusqueda.addEventListener('click', (evento) => {
   if (evento.target.closest('[data-accion="reintentar"]')) {
     buscar(getState().busqueda.termino);

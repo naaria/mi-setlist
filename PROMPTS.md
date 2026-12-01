@@ -196,3 +196,11 @@ hallazgos, no reescribas el CSS entero.
 - La canción elegida (`elegidaId`) es estado **temporal**: no se guarda. Si la quitan o cambio de playlist, se abre la primera.
 - Problema encontrado: cada `render()` reemplaza el HTML y la estantería volvía al inicio al elegir un estuche. Arreglo: `renderPlaylistActiva` lee `scrollLeft` antes de pintar y lo restaura después (solo si es la misma playlist).
 - El orden (Recientes, Título…) aplica igual a la estantería, y Quitar usa el mismo modal propio.
+
+## 2026-11-30 — Playlists como protagonista + "road to arequipa"
+**Para qué:** pedí que las playlists tomen protagonismo y que el buscador quede en segundo plano sin ocupar espacio; y sumar mi playlist "road to arequipa + morat 💞".
+**Decisiones:**
+- Buscador compacto en la cabecera, al lado del título. Los resultados son una **tira horizontal** que solo aparece al buscar y se cierra con **Cerrar**.
+- Playlists a todo el ancho: portadas de 150 px y cabecera con estuche, título grande y las 4 estadísticas en fila.
+- Las playlists de ejemplo ahora llevan la **versión** en que se sumaron (`version` en el JSON). La app agrega las que son más nuevas que su `demoVersion` (ahora 3): quien ya tenía las anteriores recibe "road to arequipa", y las que borró siguen sin volver.
+- **Hallazgo:** con `scroll-snap` el primer estuche de la tira quedaba cortado; el imán alinea con el borde, no con el padding. Arreglo: `scroll-padding-inline`.

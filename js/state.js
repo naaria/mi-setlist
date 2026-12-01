@@ -37,21 +37,23 @@ export function cargarEstado(datos) {
 }
 
 // v1: las 3 playlists de Apple Music · v2: + sus fotos de portada
-export const DEMO_VERSION = 2;
+// v1: las 3 playlists de Apple Music · v2: sus portadas · v3: "road to arequipa"
+export const DEMO_VERSION = 3;
 
-// Playlists de ejemplo:
-// - La primera vez (versión 0) se agregan las que falten, por nombre.
+// Playlists de ejemplo. Cada una trae la versión en que se sumó al archivo:
+// - Se agregan las que son más nuevas que la versión ya aplicada y no existen (por nombre).
 // - Siempre se completa la portada de las que ya existen con ese nombre y no tienen.
-// Al terminar se guarda la versión, así no vuelven si la persona las elimina.
+// Al terminar se guarda la versión: las que la persona eliminó no vuelven.
 export function agregarPlaylistsDemo(playlistsDemo) {
   const mismoNombre = (a, b) => a.toLowerCase() === b.toLowerCase();
   const conPortada = state.playlists.map((p) => {
     const demo = playlistsDemo.find((d) => mismoNombre(d.nombre, p.nombre));
     return !p.portada && demo?.portada ? new Playlist({ ...p, portada: demo.portada }) : p;
   });
-  const nuevas = state.demoVersion === 0
-    ? playlistsDemo.filter((d) => !conPortada.some((p) => mismoNombre(p.nombre, d.nombre))).map((d) => new Playlist(d))
-    : [];
+  const nuevas = playlistsDemo
+    .filter((d) => (d.version ?? 1) > state.demoVersion)
+    .filter((d) => !conPortada.some((p) => mismoNombre(p.nombre, d.nombre)))
+    .map((d) => new Playlist(d));
   const playlists = [...nuevas, ...conPortada];
   // La primera de ejemplo queda a la vista en el home; si no se sumó ninguna, no cambia.
   const activaId = nuevas[0]?.id ?? state.activaId ?? playlists[0]?.id ?? null;

@@ -12,37 +12,47 @@
 </head>
 <body>
   <header class="cabecera">
-    <p class="cabecera__fecha">Tu colección</p>
-    <h1 class="logo">Mi Setlist</h1>
-    <p class="lema">Busca en iTunes, arma tu setlist y vuelve cuando quieras.</p>
+    <div class="cabecera__titulos">
+      <p class="cabecera__fecha">Tu colección</p>
+      <h1 class="logo">Mi Setlist</h1>
+      <p class="lema">Busca en iTunes, arma tu setlist y vuelve cuando quieras.</p>
+    </div>
+    <section class="buscador" aria-labelledby="titulo-busqueda">
+      <h2 id="titulo-busqueda" class="sr-only">Buscar canciones</h2>
+      <form id="form-busqueda" class="fila-form fila-form--busqueda" novalidate>
+        <label class="sr-only" for="input-busqueda">Artista o canción</label>
+        <input id="input-busqueda" type="search" placeholder="Buscar en iTunes" autocomplete="off">
+        <button id="btn-buscar" type="submit" class="btn btn--primario">Buscar</button>
+      </form>
+    </section>
   </header>
 
   <main class="layout">
-    <section class="panel" aria-labelledby="titulo-busqueda">
-      <h2 id="titulo-busqueda" class="panel__titulo">Buscar</h2>
-      <form id="form-busqueda" class="fila-form fila-form--busqueda" novalidate>
-        <label class="sr-only" for="input-busqueda">Artista o canción</label>
-        <input id="input-busqueda" type="search" placeholder="Artistas, canciones" autocomplete="off">
-        <button id="btn-buscar" type="submit" class="btn btn--primario">Buscar</button>
-      </form>
+    <section id="panel-resultados" class="panel resultados" aria-labelledby="titulo-resultados" hidden>
+      <div class="resultados__cabecera">
+        <h2 id="titulo-resultados" class="resultados__titulo">Resultados</h2>
+        <button type="button" class="btn btn--chico" data-accion="cerrar-busqueda">Cerrar</button>
+      </div>
       <div id="estado-busqueda" class="estado" role="status" aria-live="polite"></div>
-      <ul id="resultados" class="lista-canciones"></ul>
+      <ul id="resultados" class="lista-canciones lista-canciones--fila"></ul>
     </section>
 
-    <aside id="panel-playlists" class="panel" aria-labelledby="titulo-playlists">
-      <h2 id="titulo-playlists" class="panel__titulo">Mis playlists</h2>
+    <section id="panel-playlists" class="panel panel--playlists" aria-labelledby="titulo-playlists">
       <div id="aviso-datos"></div>
       <div id="zona-playlists">
-        <form id="form-playlist" class="fila-form" novalidate>
-          <label class="sr-only" for="input-playlist">Nombre de la nueva playlist</label>
-          <input id="input-playlist" type="text" placeholder="Nueva playlist, ej: Road trip" maxlength="40" autocomplete="off">
-          <button type="submit" class="btn btn--tinte">Crear</button>
-        </form>
+        <div class="panel__cabecera">
+          <h2 id="titulo-playlists" class="panel__titulo">Mis playlists</h2>
+          <form id="form-playlist" class="fila-form fila-form--compacta" novalidate>
+            <label class="sr-only" for="input-playlist">Nombre de la nueva playlist</label>
+            <input id="input-playlist" type="text" placeholder="Nueva playlist" maxlength="40" autocomplete="off">
+            <button type="submit" class="btn btn--tinte">Crear</button>
+          </form>
+        </div>
         <p id="aviso-playlist" class="aviso-form" role="alert"></p>
         <ul id="lista-playlists" class="chips" aria-label="Playlists"></ul>
         <div id="playlist-activa"></div>
       </div>
-    </aside>
+    </section>
   </main>
 
   <dialog id="modal" class="modal" aria-labelledby="modal-titulo" aria-describedby="modal-mensaje">

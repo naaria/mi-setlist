@@ -642,3 +642,91 @@ strong { font-weight: 600; }
   .stat dd { font-size: 1rem; white-space: normal; }
   .stat--destacado dd { font-size: 1.4rem; }
 }
+
+/* =====================================================================
+   Distribución: las playlists son lo principal; el buscador vive en la
+   cabecera y los resultados son una tira que solo aparece al buscar.
+   ===================================================================== */
+.cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+}
+.buscador { flex: 0 1 420px; min-width: 0; }
+.buscador .fila-form input { font-size: .95rem; padding-block: .55rem; }
+.buscador .btn { padding: .55rem 1rem; }
+
+.layout { grid-template-columns: minmax(0, 1fr) !important; }
+
+.resultados { padding: 1.1rem 1.5rem .5rem; }
+.resultados[hidden] { display: none; }
+.resultados__cabecera { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.resultados__titulo { margin: 0; font-size: 1rem; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.resultados .estado { margin-top: .75rem; margin-bottom: 1rem; }
+
+/* Resultados en una sola fila con desplazamiento lateral */
+.lista-canciones--fila {
+  display: flex;
+  gap: 1.25rem;
+  margin: .25rem -1.5rem 0;
+  padding: .85rem 1.5rem 1.25rem;
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: 1.5rem; /* el "imán" respeta el margen interno: el primero no queda cortado */
+  scrollbar-width: thin;
+}
+.lista-canciones--fila > li { flex: 0 0 136px; scroll-snap-align: start; }
+.lista-canciones--fila .cancion__info { margin-top: .6rem; }
+.lista-canciones--fila .cancion__titulo { font-size: .88rem; }
+.lista-canciones--fila .cancion__meta { font-size: .78rem; }
+
+/* Panel de playlists a todo el ancho */
+.panel--playlists { padding: 1.75rem 2rem 2rem; }
+.panel__cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.5rem; }
+.panel__cabecera .panel__titulo { margin: 0; font-size: 2rem; }
+.fila-form--compacta { flex: 0 1 340px; }
+.fila-form--compacta input { font-size: .95rem; padding-block: .5rem; }
+.fila-form--compacta .btn { padding: .5rem 1rem; }
+.chips { margin-inline: -2rem; padding-inline: 2rem; scroll-padding-inline: 2rem; gap: 1.25rem; margin-top: 1.25rem; }
+.chip { width: 150px; }
+.chip__portada { width: 150px; height: 150px; border-radius: 12px; }
+
+/* Cabecera de la playlist: estuche + título + estadísticas en fila */
+.activa__cabecera {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  grid-template-areas: "estuche titulo" "estuche stats";
+  column-gap: 4.5rem;
+  row-gap: 1.25rem;
+  align-items: end;
+}
+.activa__cabecera .estuche--grande { grid-area: estuche; width: 100%; margin: 0; align-self: center; }
+.activa__titulo { grid-area: titulo; }
+.activa__cabecera .stats { grid-area: stats; margin: 0; align-self: start; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.activa__nombre { font-size: clamp(1.8rem, 4vw, 3rem); }
+.activa .lista-canciones { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); }
+
+@media (max-width: 900px) {
+  .activa__cabecera { grid-template-columns: 200px minmax(0, 1fr); column-gap: 3.25rem; }
+  .activa__cabecera .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .buscador { flex-basis: 100%; }
+  .panel--playlists { padding: 1.25rem 1.1rem 1.5rem; }
+  .panel__cabecera .panel__titulo { font-size: 1.6rem; }
+  .fila-form--compacta { flex-basis: 100%; }
+  .chips { margin-inline: -1.1rem; padding-inline: 1.1rem; scroll-padding-inline: 1.1rem; gap: 1rem; }
+  .chip { width: 120px; }
+  .chip__portada { width: 120px; height: 120px; }
+  .resultados { padding-inline: 1.1rem; }
+  .lista-canciones--fila { margin-inline: -1.1rem; padding-inline: 1.1rem; scroll-padding-inline: 1.1rem; }
+  .lista-canciones--fila > li { flex-basis: 120px; }
+  .activa__cabecera {
+    grid-template-columns: 42% minmax(0, 1fr);
+    grid-template-areas: "estuche titulo" "stats stats";
+    column-gap: 2.25rem;
+  }
+  .activa .lista-canciones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
