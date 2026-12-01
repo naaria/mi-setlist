@@ -1,4 +1,5 @@
 import { Cancion } from './models/Cancion.js';
+import { Emisora } from './models/Emisora.js';
 
 const URL_BASE = 'https://itunes.apple.com/search';
 
@@ -59,4 +60,72 @@ export async function buscarCanciones(termino) {
   return (datos.results ?? [])
     .filter((item) => item.kind === 'song' && item.trackId && item.trackName)
     .map(adaptarCancion);
+}
+
+// ===== Radio en vivo: Radio Browser (https://www.radio-browser.info) =====
+// API libre, sin clave y con CORS. Tiene varios servidores espejo: si uno falla, se prueba el otro.
+const SERVIDORES_RADIO = ['https://de1.api.radio-browser.info', 'https://de2.api.radio-browser.info'];
+
+// Qué pide cada filtro (las etiquetas visibles viven en state.js).
+const PARAMS_RADIO = {
+  peru: { countrycode: 'PE' },
+  pop: { tag: 'pop' },
+  rock: { tag: 'rock' },
+  lofi: { tag: 'lofi' },
+  noticias: { tag: 'noticias' },
+};
+
+function adaptarEmisora(item) {
+  return new Emisora({
+    id: item.stationuuid,
+    nombre: item.name.trim(),
+    pais: item.country,
+    etiquetas: item.tags.split(',').map((t) => t.trim()).filter(Boolean).slice(0, 3),
+    // Solo logos https: en GitHub Pages una imagen http se bloquea por contenido mixto.
+    logo: item.favicon.startsWith('https://') ? item.favicon : '',
+    stream: item.url_resolved,
+    codec: item.codec,
+    bitrate: item.bitrate,
+  });
+}
+
+export async function buscarEmisoras(filtro) {
+  const params = new URLSearchParams({
+    ...PARAMS_RADIO[filtro],
+    order: 'clickcount',
+    reverse: 'true',
+    hidebroken: 'true',
+    limit: '60',
+  });
+
+  let datos = null;
+  for (const servidor of SERVIDORES_RADIO) {
+    try {
+      const respuesta = await fetch(`${servidor}/json/stations/search?${params}`);
+      if (respuesta.ok) {
+        datos = await respuesta.json();
+        break;
+      }
+    } catch {
+      // se prueba el siguiente servidor
+    }
+  }
+  if (!datos) {
+    throw new ErrorBusqueda(navigator.onLine
+      ? 'No pudimos conectar con el directorio de radios. Inténtalo de nuevo en un momento.'
+      : 'Sin conexión a internet. Revisa tu WiFi e inténtalo de nuevo.', 'red');
+  }
+
+  // Solo señales https (un audio http se bloquea en un sitio https) y sin nombres repetidos.
+  const vistos = new Set();
+  return datos
+    .filter((item) => item.url_resolved?.startsWith('https://') && item.name?.trim())
+    .filter((item) => {
+      const clave = item.name.trim().toLowerCase();
+      if (vistos.has(clave)) return false;
+      vistos.add(clave);
+      return true;
+    })
+    .slice(0, 24)
+    .map(adaptarEmisora);
 }

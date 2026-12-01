@@ -1,13 +1,14 @@
-import { buscarCanciones, cargarPlaylistsDemo } from './api.js';
+import { buscarCanciones, cargarPlaylistsDemo, buscarEmisoras } from './api.js';
 import {
   getState, setBusqueda, normalizarTexto, crearPlaylist, seleccionarPlaylist, agregarCancion,
   datosParaGuardar, cargarEstado, marcarDatosCorruptos, reiniciar,
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
   setSonando, buscarCancionPorTrack, agregarPlaylistsDemo, DEMO_VERSION,
-  setVista, elegirEnEstante,
+  setVista, elegirEnEstante, setSeccion, setRadio, setSonandoRadio, getEmisora,
+  ordenarCanciones, formatearMinSeg,
 } from './state.js';
 import { guardar, cargar, borrar, esEstructuraValida } from './storage.js';
-import { render, mostrarAvisoPlaylist, pedirConfirmacion } from './ui.js';
+import { render, mostrarAvisoPlaylist, pedirConfirmacion, actualizarTiempo } from './ui.js';
 
 const $formBusqueda = document.querySelector('#form-busqueda');
 const $inputBusqueda = document.querySelector('#input-busqueda');
@@ -57,6 +58,7 @@ async function buscar(textoCrudo) {
   setBusqueda({ estado: 'cargando', termino, resultados: [], mensaje: '' });
   sincronizarAdelanto();
   render(getState());
+  document.querySelector('#panel-resultados').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   try {
     const resultados = await buscarCanciones(termino);
@@ -169,9 +171,12 @@ document.querySelector('#playlist-activa').addEventListener('click', (evento) =>
 
 // ===== HU-P1: adelantos de 30 s =====
 
+// Detiene lo que esté sonando (adelanto o radio).
 function detenerAdelanto() {
   reproductor.pause();
+  reproductor.removeAttribute('src');
   setSonando(null);
+  setSonandoRadio(null);
   render(getState());
 }
 
@@ -183,8 +188,9 @@ function alternarAdelanto(trackId) {
   const cancion = buscarCancionPorTrack(trackId);
   if (!cancion?.previewUrl) return;
 
-  reproductor.src = cancion.previewUrl; // cambiar src detiene la anterior
+  reproductor.src = cancion.previewUrl; // cambiar src detiene la anterior (o la radio)
   setSonando(trackId);
+  setSonandoRadio(null);
   render(getState());
   reproductor.play().catch((error) => {
     // AbortError = se pidió otra canción antes de que esta arrancara: es lo esperado.
@@ -196,6 +202,127 @@ function alternarAdelanto(trackId) {
 }
 
 reproductor.addEventListener('ended', detenerAdelanto);
+
+// Tiempo en el reproductor flotante: cuenta regresiva del adelanto, tiempo al aire en la radio.
+reproductor.addEventListener('timeupdate', () => {
+  const { sonandoTrackId, sonandoRadio } = getState();
+  if (sonandoTrackId !== null && Number.isFinite(reproductor.duration)) {
+    actualizarTiempo(`-${formatearMinSeg((reproductor.duration - reproductor.currentTime) * 1000)}`);
+  } else if (sonandoRadio) {
+    actualizarTiempo(formatearMinSeg(reproductor.currentTime * 1000));
+  }
+});
+
+// Una emisora puede caerse después de empezar a sonar.
+reproductor.addEventListener('error', () => {
+  const emisora = getState().sonandoRadio;
+  if (emisora) setRadio({ aviso: `«${emisora.nombre}» no respondió. Prueba otra emisora.` });
+  if (getState().sonandoTrackId !== null || emisora) detenerAdelanto();
+});
+
+// ===== Reproductor flotante: anterior / detener / siguiente =====
+function saltarEnPlaylist(paso) {
+  const activa = getPlaylistActiva();
+  const { sonandoTrackId, orden } = getState();
+  if (!activa || sonandoTrackId === null) return;
+  const lista = ordenarCanciones(activa.canciones, orden).filter((c) => c.previewUrl);
+  const i = lista.findIndex((c) => c.trackId === sonandoTrackId);
+  if (i === -1) return;
+  const destino = lista[(i + paso + lista.length) % lista.length];
+  alternarAdelanto(destino.trackId);
+}
+
+document.querySelector('#reproductor').addEventListener('click', (evento) => {
+  const boton = evento.target.closest('[data-accion]');
+  if (!boton) return;
+  if (boton.dataset.accion === 'rep-detener') detenerAdelanto();
+  if (boton.dataset.accion === 'rep-anterior') saltarEnPlaylist(-1);
+  if (boton.dataset.accion === 'rep-siguiente') saltarEnPlaylist(1);
+});
+
+// ===== Secciones: Playlists / Radio =====
+document.querySelector('.capsula').addEventListener('click', (evento) => {
+  const tab = evento.target.closest('[data-seccion]');
+  if (!tab) return;
+  setSeccion(tab.dataset.seccion);
+  render(getState());
+  if (getState().seccion === 'radio' && getState().radio.estado === 'inicial') cargarRadio(getState().radio.filtro);
+});
+
+// ===== Radio =====
+async function cargarRadio(filtro) {
+  setRadio({ estado: 'cargando', filtro, emisoras: [], mensaje: '', aviso: '' });
+  render(getState());
+  try {
+    const emisoras = await buscarEmisoras(filtro);
+    // Si mientras cargaba se eligió otro filtro, esta respuesta ya no sirve.
+    if (getState().radio.filtro !== filtro) return;
+    setRadio({ estado: emisoras.length ? 'ok' : 'vacio', emisoras });
+  } catch (error) {
+    console.warn('Radio no disponible:', error);
+    setRadio({ estado: 'error', mensaje: error.message });
+  }
+  render(getState());
+}
+
+function alternarRadio(id) {
+  if (getState().sonandoRadio?.id === id) {
+    detenerAdelanto();
+    return;
+  }
+  const emisora = getEmisora(id);
+  if (!emisora) return;
+  reproductor.src = emisora.stream;
+  setSonandoRadio(emisora);
+  setSonando(null);
+  setRadio({ aviso: '' });
+  render(getState());
+  reproductor.play().catch((error) => {
+    if (error.name === 'AbortError') return;
+    console.warn('La emisora no se pudo reproducir:', error);
+    if (getState().sonandoRadio?.id !== id) return;
+    setRadio({ aviso: `«${emisora.nombre}» no respondió. Prueba otra emisora.` });
+    detenerAdelanto();
+  });
+}
+
+const $vistaRadio = document.querySelector('#vista-radio');
+$vistaRadio.addEventListener('change', (evento) => {
+  if (evento.target.name === 'filtro-radio') cargarRadio(evento.target.value);
+});
+$vistaRadio.addEventListener('click', (evento) => {
+  const disco = evento.target.closest('[data-accion="radio"]');
+  if (disco) alternarRadio(disco.dataset.id);
+  if (evento.target.closest('[data-accion="reintentar-radio"]')) cargarRadio(getState().radio.filtro);
+});
+
+// Logos de emisoras que no cargan: se quitan y quedan las iniciales.
+$vistaRadio.addEventListener('error', (evento) => {
+  if (evento.target.matches?.('.vinilo__logo')) evento.target.remove();
+}, true);
+
+// ===== Carrusel: flechas y teclado =====
+function moverCarrusel(paso) {
+  const { playlists, activaId } = getState();
+  const i = playlists.findIndex((p) => p.id === activaId);
+  const destino = playlists[i + paso];
+  if (!destino) return;
+  seleccionarPlaylist(destino.id);
+  guardarYRenderizar();
+}
+
+document.querySelector('.carrusel-marco').addEventListener('click', (evento) => {
+  const flecha = evento.target.closest('[data-accion^="carrusel-"]');
+  if (!flecha) return;
+  moverCarrusel(flecha.dataset.accion === 'carrusel-siguiente' ? 1 : -1);
+});
+
+$listaPlaylists.addEventListener('keydown', (evento) => {
+  if (evento.key !== 'ArrowLeft' && evento.key !== 'ArrowRight') return;
+  evento.preventDefault();
+  moverCarrusel(evento.key === 'ArrowRight' ? 1 : -1);
+  document.querySelector('.chip[aria-pressed="true"]')?.focus();
+});
 
 // Los botones ▶ viven en los resultados y en la playlist: se escuchan en ambos contenedores.
 for (const contenedor of [$resultados, document.querySelector('#playlist-activa')]) {

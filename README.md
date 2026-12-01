@@ -7,11 +7,14 @@ Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.
 ![Búsqueda de "Soda Stereo" con resultados y la playlist Road trip](docs/busqueda.png)
 
 ## Diseño
+Home al estilo **visionOS en claro**: cápsula de vidrio arriba (Playlists · Radio · búsqueda con la lupa adentro), **carrusel 3D** de portadas, fondo ambiental con la portada activa desenfocada y **reproductor flotante** abajo.
+
 Interfaz al estilo **iOS en modo claro** (colores de sistema, alerta y control segmentado de iOS) con la tipografía **Open Sauce Sans Light**. Cada canción es un **estuche de CD**: al pasar el mouse el disco se asoma, y cuando suena el adelanto sale del estuche girando. La playlist se puede ver en **grilla** o en **estante**: los estuches de canto y solapados, como al ojear CDs en una tienda; el que eliges se abre y muestra su ficha.
 
 ## Stack
 - HTML, CSS y JavaScript vanilla con **módulos ESM** (sin librerías, sin build, sin backend)
 - [API de búsqueda de iTunes](https://itunes.apple.com/search?term=soda+stereo&entity=song&limit=10)
+- [Radio Browser](https://www.radio-browser.info/) para la radio en vivo (libre, sin clave, con CORS)
 - `localStorage` para la persistencia
 - Publicado en GitHub Pages
 
@@ -26,6 +29,7 @@ data/
 js/
 ├── models/
 │   ├── Cancion.js  Modelo de canción (rehidrata agregadaEn → Date)
+│   ├── Emisora.js  Modelo de emisora de radio
 │   └── Playlist.js Modelo de playlist (convierte sus canciones en Cancion)
 ├── api.js          fetch a iTunes + adaptarCancion() + carga de las playlists de ejemplo
 ├── state.js        Estado único e inmutable + funciones puras (stats, orden, formato)
@@ -52,6 +56,7 @@ Detalle con criterios de aceptación en [HISTORIAS.md](HISTORIAS.md) · plan en 
 | **HU-P1** | **Escuchar un adelanto de 30 s** (propia) | Asíncrono | ✅ |
 | HU-P2 | Copiar la playlist como texto (propia) | — | Definida |
 | **HU-P3** | **Playlists de ejemplo al entrar** (propia) | Asíncrono | ✅ |
+| **HU-P4** | **Radio en vivo** (propia) | Asíncrono | ✅ |
 
 <p>
   <img src="docs/playlist-stats.png" alt="Playlist Road trip con duración total, estadísticas y orden" width="360">

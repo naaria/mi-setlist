@@ -4,31 +4,39 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Mi Setlist</title>
-  <meta name="description" content="Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.">
+  <meta name="description" content="Busca canciones en iTunes, arma playlists que siguen ahí cuando vuelves y escucha radio en vivo.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎵</text></svg>">
   <link rel="preload" href="fonts/open-sauce-sans-300.woff2" as="font" type="font/woff2" crossorigin>
-  <meta name="theme-color" content="#f2f2f7">
+  <meta name="theme-color" content="#e7e3dd">
   <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
-  <header class="cabecera">
-    <div class="cabecera__titulos">
-      <p class="cabecera__fecha">Tu colección</p>
-      <h1 class="logo">Mi Setlist</h1>
-      <p class="lema">Busca en iTunes, arma tu setlist y vuelve cuando quieras.</p>
-    </div>
-    <section class="buscador" aria-labelledby="titulo-busqueda">
-      <h2 id="titulo-busqueda" class="sr-only">Buscar canciones</h2>
-      <form id="form-busqueda" class="fila-form fila-form--busqueda" novalidate>
+  <!-- Fondo ambiental: la portada de la playlist activa, desenfocada -->
+  <div class="ambiente" aria-hidden="true"><img id="ambiente-img" alt=""></div>
+
+  <header class="nav">
+    <h1 class="marca">Mi Setlist</h1>
+    <nav class="capsula" aria-label="Secciones y búsqueda">
+      <button type="button" class="capsula__tab" data-seccion="playlists" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18.5a2.5 2.5 0 1 1-2.5-2.5c.36 0 .7.08 1 .21V5.5l11-2v11a2.5 2.5 0 1 1-1.5-2.29V7.1l-8 1.45z"/></svg>
+        Playlists
+      </button>
+      <button type="button" class="capsula__tab" data-seccion="radio" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h2v6H4zM8 6h2v12H8zM12 3h2v18h-2zM16 7h2v10h-2zM20 10h2v4h-2z"/></svg>
+        Radio
+      </button>
+      <form id="form-busqueda" class="capsula__busqueda" role="search" novalidate>
+        <button id="btn-buscar" type="submit" class="capsula__lupa" aria-label="Buscar canciones">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        </button>
         <label class="sr-only" for="input-busqueda">Artista o canción</label>
-        <input id="input-busqueda" type="search" placeholder="Buscar en iTunes" autocomplete="off">
-        <button id="btn-buscar" type="submit" class="btn btn--primario">Buscar</button>
+        <input id="input-busqueda" type="search" placeholder="Buscar canciones" autocomplete="off">
       </form>
-    </section>
+    </nav>
   </header>
 
   <main class="layout">
-    <section id="panel-resultados" class="panel resultados" aria-labelledby="titulo-resultados" hidden>
+    <section id="panel-resultados" class="vidrio resultados" aria-labelledby="titulo-resultados" hidden>
       <div class="resultados__cabecera">
         <h2 id="titulo-resultados" class="resultados__titulo">Resultados</h2>
         <button type="button" class="btn btn--chico" data-accion="cerrar-busqueda">Cerrar</button>
@@ -37,23 +45,45 @@
       <ul id="resultados" class="lista-canciones lista-canciones--fila"></ul>
     </section>
 
-    <section id="panel-playlists" class="panel panel--playlists" aria-labelledby="titulo-playlists">
+    <section id="vista-playlists" class="seccion" aria-labelledby="titulo-playlists">
+      <h2 id="titulo-playlists" class="sr-only">Mis playlists</h2>
       <div id="aviso-datos"></div>
       <div id="zona-playlists">
-        <div class="panel__cabecera">
-          <h2 id="titulo-playlists" class="panel__titulo">Mis playlists</h2>
-          <form id="form-playlist" class="fila-form fila-form--compacta" novalidate>
-            <label class="sr-only" for="input-playlist">Nombre de la nueva playlist</label>
-            <input id="input-playlist" type="text" placeholder="Nueva playlist" maxlength="40" autocomplete="off">
-            <button type="submit" class="btn btn--tinte">Crear</button>
-          </form>
+        <div class="carrusel-marco">
+          <button type="button" class="flecha flecha--izq" data-accion="carrusel-anterior" aria-label="Playlist anterior">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <ul id="lista-playlists" class="carrusel" aria-label="Playlists"></ul>
+          <button type="button" class="flecha flecha--der" data-accion="carrusel-siguiente" aria-label="Playlist siguiente">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 5 7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
         </div>
+        <div id="pie-carrusel" class="pie-carrusel" aria-live="polite"></div>
+
+        <form id="form-playlist" class="nueva-playlist" novalidate>
+          <label class="sr-only" for="input-playlist">Nombre de la nueva playlist</label>
+          <input id="input-playlist" type="text" placeholder="Nueva playlist" maxlength="40" autocomplete="off">
+          <button type="submit" class="btn btn--chico btn--tinte">Crear</button>
+        </form>
         <p id="aviso-playlist" class="aviso-form" role="alert"></p>
-        <ul id="lista-playlists" class="chips" aria-label="Playlists"></ul>
-        <div id="playlist-activa"></div>
+
+        <div id="playlist-activa" class="vidrio detalle"></div>
       </div>
     </section>
+
+    <section id="vista-radio" class="vidrio radio seccion" aria-labelledby="titulo-radio" hidden>
+      <div class="radio__cabecera">
+        <h2 id="titulo-radio" class="panel__titulo">Radio en vivo</h2>
+        <p class="radio__fuente">Emisoras de <a href="https://www.radio-browser.info/" target="_blank" rel="noopener">Radio Browser</a>, una base de datos libre y comunitaria.</p>
+      </div>
+      <div id="filtros-radio"></div>
+      <div id="estado-radio" class="estado" role="status" aria-live="polite"></div>
+      <ul id="emisoras" class="emisoras"></ul>
+    </section>
   </main>
+
+  <!-- Reproductor flotante: adelantos de 30 s y radio en vivo -->
+  <div id="reproductor" class="reproductor" hidden></div>
 
   <dialog id="modal" class="modal" aria-labelledby="modal-titulo" aria-describedby="modal-mensaje">
     <div class="modal__cuerpo">

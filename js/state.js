@@ -11,6 +11,9 @@ let state = {
   datosCorruptos: false,
   demoVersion: 0, // versión de las playlists de ejemplo ya aplicada (0 = nunca)
   sonandoTrackId: null, // HU-P1: adelanto que está sonando (no se guarda)
+  sonandoRadio: null, // la emisora que suena, completa: sigue disponible aunque cambie la lista (no se guarda)
+  seccion: 'playlists', // 'playlists' | 'radio'
+  radio: { estado: 'inicial', filtro: 'peru', emisoras: [], mensaje: '', aviso: '' },
   busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '' },
 };
 
@@ -36,7 +39,6 @@ export function cargarEstado(datos) {
   state = { ...state, playlists, activaId, orden, vista, demoVersion };
 }
 
-// v1: las 3 playlists de Apple Music · v2: + sus fotos de portada
 // v1: las 3 playlists de Apple Music · v2: sus portadas · v3: "road to arequipa"
 export const DEMO_VERSION = 3;
 
@@ -229,3 +231,27 @@ export function buscarCancionPorTrack(trackId) {
     ?? getPlaylistActiva()?.canciones.find((c) => c.trackId === trackId)
     ?? null;
 }
+
+// ===== Secciones y radio =====
+
+export function setSeccion(seccion) {
+  if (seccion === 'playlists' || seccion === 'radio') state = { ...state, seccion };
+}
+
+export const FILTROS_RADIO = {
+  peru: 'Perú',
+  pop: 'Pop',
+  rock: 'Rock',
+  lofi: 'Lo-fi',
+  noticias: 'Noticias',
+};
+
+export function setRadio(cambios) {
+  state = { ...state, radio: { ...state.radio, ...cambios } };
+}
+
+export function setSonandoRadio(emisora) {
+  state = { ...state, sonandoRadio: emisora };
+}
+
+export const getEmisora = (id) => state.radio.emisoras.find((e) => e.id === id) ?? null;

@@ -164,3 +164,12 @@ Ideas pedidas a la IA (5, una línea cada una), auditadas igual que las del MVP:
 - Si el archivo de ejemplo no carga, la app funciona igual, solo que sin ellas.
 - Cada playlist de ejemplo muestra su **foto de portada** de Apple Music (en el chip y grande junto al nombre).
 - Una playlist mía sin foto arma su portada sola: mosaico con las carátulas de sus primeras 4 canciones, la carátula de la primera si tiene menos, o ♪ si está vacía.
+
+### HU-P4 — Radio en vivo ⭐ (implementada)
+**Como** oyente **quiero** escuchar radio en vivo dentro de la app **para** tener música aunque no sepa qué buscar.
+
+- En la cápsula de arriba hay una sección **Radio** con emisoras de Perú y filtros Pop, Rock, Lo-fi y Noticias.
+- Cada emisora se ve como un disco de vinilo con su logo; al pulsar ▶ suena en vivo y el disco gira.
+- Abajo aparece el reproductor flotante con la emisora, la marca **EN VIVO** y el tiempo al aire; se detiene desde ahí.
+- Si una emisora no responde, aparece "«Nombre» no respondió. Prueba otra emisora." y la app sigue funcionando.
+- Puedo volver a Playlists o cambiar de filtro y la radio sigue sonando.

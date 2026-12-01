@@ -1,4 +1,6 @@
-import { formatearMinSeg, calcularStats, ordenarCanciones, ORDENES, VISTAS } from './state.js';
+import {
+  formatearMinSeg, formatearDuracion, calcularStats, ordenarCanciones, ORDENES, VISTAS, FILTROS_RADIO,
+} from './state.js';
 
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
 const $resultados = document.querySelector('#resultados');
@@ -10,6 +12,14 @@ const $playlistActiva = document.querySelector('#playlist-activa');
 const $avisoPlaylist = document.querySelector('#aviso-playlist');
 const $avisoDatos = document.querySelector('#aviso-datos');
 const $zonaPlaylists = document.querySelector('#zona-playlists');
+const $pieCarrusel = document.querySelector('#pie-carrusel');
+const $ambiente = document.querySelector('#ambiente-img');
+const $vistaPlaylists = document.querySelector('#vista-playlists');
+const $vistaRadio = document.querySelector('#vista-radio');
+const $filtrosRadio = document.querySelector('#filtros-radio');
+const $estadoRadio = document.querySelector('#estado-radio');
+const $emisoras = document.querySelector('#emisoras');
+const $reproductor = document.querySelector('#reproductor');
 
 const formatoFecha = new Intl.DateTimeFormat('es', { day: 'numeric', month: 'short' });
 
@@ -169,18 +179,61 @@ function renderBusqueda(busqueda, activa, sonandoTrackId) {
   $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa, sonandoTrackId)).join('');
 }
 
+// ===== Carrusel de playlists (como el "Browse" de visionOS) =====
+// Cada portada recibe su posición respecto de la activa: al centro de frente,
+// a los lados giradas y más atrás. El CSS solo aplica esos números.
+function posicionCarrusel(d) {
+  if (d === 0) return { x: 0, r: 0, s: 1, z: 0, o: 1 };
+  const lado = Math.sign(d);
+  const paso = Math.abs(d);
+  return {
+    x: lado * (205 + (paso - 1) * 78),
+    r: -lado * 40,
+    s: Math.max(0.62, 0.84 - (paso - 1) * 0.07),
+    z: -90 * paso,
+    o: paso > 3 ? 0 : 1,
+  };
+}
+
 function renderPlaylists(playlists, activaId) {
+  const iActiva = Math.max(0, playlists.findIndex((p) => p.id === activaId));
   $listaPlaylists.innerHTML = playlists
-    .map((p) => `
-      <li>
+    .map((p, i) => {
+      const d = i - iActiva;
+      const { x, r, s, z, o } = posicionCarrusel(d);
+      return `
+      <li class="carrusel__item" style="--x:${x}; --r:${r}; --s:${s}; --z:${z}; --o:${o}; z-index:${50 - Math.abs(d)}"
+          ${o === 0 ? 'aria-hidden="true"' : ''}>
         <button type="button" class="chip" data-accion="seleccionar" data-id="${p.id}"
-                aria-pressed="${p.id === activaId}">
+                aria-pressed="${p.id === activaId}" ${o === 0 ? 'tabindex="-1"' : ''}>
           ${portadaPlaylist(p, 'chip__portada').html}
-          <span class="chip__nombre">${escapar(p.nombre)}</span>
-          <span class="chip__num">${p.canciones.length} ${p.canciones.length === 1 ? 'canción' : 'canciones'}</span>
+          <span class="chip__nombre sr-only">${escapar(p.nombre)}</span>
+          <span class="chip__num sr-only">${p.canciones.length} ${p.canciones.length === 1 ? 'canción' : 'canciones'}</span>
         </button>
-      </li>`)
+      </li>`;
+    })
     .join('');
+
+  const activa = playlists[iActiva];
+  $pieCarrusel.innerHTML = activa
+    ? `<p class="pildora">
+         <span class="pildora__titulo">${escapar(activa.nombre)}</span>
+         <span class="pildora__sub">${activa.canciones.length} ${activa.canciones.length === 1 ? 'canción' : 'canciones'} · ${formatearDuracion(activa.canciones.reduce((t, c) => t + c.duracionMs, 0))}</span>
+       </p>`
+    : '';
+  document.querySelector('[data-accion="carrusel-anterior"]').disabled = iActiva <= 0;
+  document.querySelector('[data-accion="carrusel-siguiente"]').disabled = iActiva >= playlists.length - 1;
+}
+
+// Fondo ambiental: la portada de la playlist activa, muy desenfocada.
+function renderAmbiente(activa) {
+  const src = activa
+    ? activa.portada || caratulaGrande(activa.canciones[0]?.caratula ?? '')
+    : '';
+  if ($ambiente.getAttribute('src') !== src) {
+    if (src) $ambiente.setAttribute('src', src);
+    else $ambiente.removeAttribute('src');
+  }
 }
 
 function statsHTML(stats) {
@@ -292,17 +345,16 @@ function renderPlaylistActiva(activa, { orden, vista, elegidaId }, sonandoTrackI
   }
   $playlistActiva.innerHTML = `
     <div class="activa">
-      <div class="activa__cabecera">
-        ${estucheHTML({ portada: portadaPlaylist(activa), clase: 'estuche--grande' })}
-        <div class="activa__titulo">
+      <div class="detalle__cabecera">
+        <div>
           <p class="activa__etiqueta">Playlist</p>
           <h3 class="activa__nombre">${escapar(activa.nombre)}</h3>
-          <button type="button" class="btn btn--chico btn--peligro" data-accion="eliminar-playlist">
-            Eliminar playlist
-          </button>
         </div>
-        ${statsHTML(calcularStats(activa))}
+        <button type="button" class="btn btn--chico btn--peligro" data-accion="eliminar-playlist">
+          Eliminar playlist
+        </button>
       </div>
+      ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
         ? `<div class="controles">${selectorOrdenHTML(orden)}${selectorVistaHTML(vista)}</div>
            ${cancionesHTML(activa, orden, vista, elegidaId, sonandoTrackId)}`
@@ -330,8 +382,129 @@ function renderAvisoDatos(datosCorruptos) {
     : '';
 }
 
+// ===== Secciones =====
+function renderSeccion(seccion) {
+  $vistaPlaylists.hidden = seccion !== 'playlists';
+  $vistaRadio.hidden = seccion !== 'radio';
+  for (const tab of document.querySelectorAll('[data-seccion]')) {
+    tab.setAttribute('aria-pressed', String(tab.dataset.seccion === seccion));
+  }
+}
+
+// ===== Radio =====
+const ICONO_STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg>';
+
+function emisoraHTML(emisora, sonando) {
+  const iniciales = emisora.nombre.replace(/[^\p{L}\p{N} ]/gu, '').split(' ').filter(Boolean).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+  return `
+    <li class="emisora ${sonando ? 'emisora--sonando' : ''}">
+      <button type="button" class="emisora__disco" data-accion="radio" data-id="${escapar(emisora.id)}"
+              aria-pressed="${sonando}" aria-label="${sonando ? 'Detener' : 'Escuchar'} ${escapar(emisora.nombre)}">
+        <span class="vinilo" aria-hidden="true">
+          <span class="vinilo__etiqueta">
+            <span class="vinilo__iniciales">${escapar(iniciales || '♪')}</span>
+            ${emisora.logo ? `<img class="vinilo__logo" src="${escapar(emisora.logo)}" alt="" loading="lazy">` : ''}
+          </span>
+        </span>
+        <span class="emisora__play" aria-hidden="true">${sonando ? ICONO_STOP : ICONO_PLAY}</span>
+      </button>
+      <p class="emisora__nombre" title="${escapar(emisora.nombre)}">${escapar(emisora.nombre)}</p>
+      <p class="emisora__meta">${sonando ? '<span class="en-vivo">En vivo</span>' : ''}${escapar([emisora.pais, ...emisora.etiquetas.slice(0, 2)].filter(Boolean).join(' · '))}</p>
+    </li>`;
+}
+
+function renderRadio(radio, sonandoRadio) {
+  $filtrosRadio.innerHTML = `<div class="segmentado" role="radiogroup" aria-label="Filtrar emisoras">${
+    Object.entries(FILTROS_RADIO).map(([valor, etiqueta]) => `
+      <label class="segmentado__opcion">
+        <input type="radio" name="filtro-radio" value="${valor}" ${valor === radio.filtro ? 'checked' : ''}>
+        <span>${etiqueta}</span>
+      </label>`).join('')}</div>`;
+
+  const mensajes = {
+    cargando: { clase: 'estado cargando', html: 'Sintonizando emisoras…' },
+    vacio: { clase: 'estado', html: 'No hay emisoras con señal segura para este filtro.' },
+    error: {
+      clase: 'estado estado--error',
+      html: `<span>${escapar(radio.mensaje)}</span>
+             <button type="button" class="btn btn--chico btn--tinte" data-accion="reintentar-radio">Reintentar</button>`,
+    },
+  };
+  const { clase, html } = mensajes[radio.estado]
+    ?? (radio.aviso ? { clase: 'estado estado--error', html: escapar(radio.aviso) } : { clase: 'estado', html: '' });
+  $estadoRadio.className = clase;
+  $estadoRadio.innerHTML = html;
+  $emisoras.innerHTML = radio.emisoras.map((e) => emisoraHTML(e, e.id === sonandoRadio?.id)).join('');
+}
+
+// ===== Reproductor flotante =====
+const ICONO_ANTERIOR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5h2v14H6zM19 5v14l-10-7z"/></svg>';
+const ICONO_SIGUIENTE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg>';
+
+function renderReproductor(state) {
+  const { sonandoTrackId, sonandoRadio } = state;
+  const activa = state.playlists.find((p) => p.id === state.activaId);
+  const cancion = sonandoTrackId === null ? null
+    : state.busqueda.resultados.find((c) => c.trackId === sonandoTrackId)
+      ?? activa?.canciones.find((c) => c.trackId === sonandoTrackId) ?? null;
+  const emisora = sonandoRadio;
+
+  $reproductor.hidden = !cancion && !emisora;
+  // Si sigue sonando lo mismo, se conserva el tiempo ya mostrado (lo actualiza "timeupdate").
+  const clave = cancion ? `c${cancion.trackId}` : emisora ? `r${emisora.id}` : '';
+  const tiempoPrevio = $reproductor.dataset.clave === clave
+    ? document.querySelector('#reproductor-tiempo')?.textContent
+    : null;
+  $reproductor.dataset.clave = clave;
+  if (cancion) {
+    const enPlaylist = activa?.canciones.some((c) => c.trackId === cancion.trackId);
+    $reproductor.innerHTML = `
+      <div class="reproductor__controles">
+        <button type="button" class="reproductor__boton" data-accion="rep-anterior" aria-label="Anterior" ${enPlaylist ? '' : 'disabled'}>${ICONO_ANTERIOR}</button>
+        <button type="button" class="reproductor__boton reproductor__boton--principal" data-accion="rep-detener" aria-label="Detener">${ICONO_PAUSA}</button>
+        <button type="button" class="reproductor__boton" data-accion="rep-siguiente" aria-label="Siguiente" ${enPlaylist ? '' : 'disabled'}>${ICONO_SIGUIENTE}</button>
+      </div>
+      <div class="reproductor__ahora">
+        <img class="reproductor__img" src="${escapar(caratulaGrande(cancion.caratula))}" alt="">
+        <div class="reproductor__texto">
+          <p class="reproductor__titulo">${escapar(cancion.titulo)}</p>
+          <p class="reproductor__sub">${escapar(cancion.artista)} · Adelanto de 30 s</p>
+        </div>
+        <span id="reproductor-tiempo" class="reproductor__tiempo">0:30</span>
+      </div>`;
+  } else if (emisora) {
+    $reproductor.innerHTML = `
+      <div class="reproductor__controles">
+        <button type="button" class="reproductor__boton reproductor__boton--principal" data-accion="rep-detener" aria-label="Detener radio">${ICONO_STOP}</button>
+      </div>
+      <div class="reproductor__ahora">
+        ${emisora.logo
+          ? `<img class="reproductor__img" src="${escapar(emisora.logo)}" alt="">`
+          : '<span class="reproductor__img reproductor__img--radio" aria-hidden="true">📻</span>'}
+        <div class="reproductor__texto">
+          <p class="reproductor__titulo">${escapar(emisora.nombre)}</p>
+          <p class="reproductor__sub"><span class="en-vivo">En vivo</span>${escapar(emisora.pais)}</p>
+        </div>
+        <span id="reproductor-tiempo" class="reproductor__tiempo">0:00</span>
+      </div>`;
+  } else {
+    $reproductor.innerHTML = '';
+  }
+  if (tiempoPrevio) actualizarTiempo(tiempoPrevio);
+}
+
+// Se llama en cada "timeupdate" del audio: solo cambia el texto, sin re-pintar todo.
+export function actualizarTiempo(texto) {
+  const $tiempo = document.querySelector('#reproductor-tiempo');
+  if ($tiempo) $tiempo.textContent = texto;
+}
+
 export function render(state) {
   const activa = state.playlists.find((p) => p.id === state.activaId) ?? null;
+  renderSeccion(state.seccion);
+  renderAmbiente(activa);
+  renderRadio(state.radio, state.sonandoRadio);
+  renderReproductor(state);
   renderAvisoDatos(state.datosCorruptos);
   renderBusqueda(state.busqueda, activa, state.sonandoTrackId);
   renderPlaylists(state.playlists, state.activaId);

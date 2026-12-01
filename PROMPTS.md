@@ -204,3 +204,14 @@ hallazgos, no reescribas el CSS entero.
 - Playlists a todo el ancho: portadas de 150 px y cabecera con estuche, título grande y las 4 estadísticas en fila.
 - Las playlists de ejemplo ahora llevan la **versión** en que se sumaron (`version` en el JSON). La app agrega las que son más nuevas que su `demoVersion` (ahora 3): quien ya tenía las anteriores recibe "road to arequipa", y las que borró siguen sin volver.
 - **Hallazgo:** con `scroll-snap` el primer estuche de la tira quedaba cortado; el imán alinea con el borde, no con el padding. Arreglo: `scroll-padding-inline`.
+
+## 2026-11-30 — Home al estilo visionOS + radio en vivo (HU-P4)
+**Para qué:** pedí que el home se vea como una referencia de Apple Music en visionOS (cápsula de navegación, carrusel de portadas, reproductor flotante), con la lupa dentro de la cápsula, y pregunté si se podía conectar una radio.
+**Decisiones:**
+- **Vidrio claro** en vez del vidrio oscuro de la referencia, para no perder el "iOS claro" que había pedido antes. El fondo es la portada activa desenfocada (`blur(80px)`), como hace Apple Music.
+- La lupa **es** el botón de buscar (submit): sigue la regla del contrato de buscar con botón o Enter, nunca al tipear.
+- Carrusel 3D: `ui.js` calcula la posición de cada portada respecto de la activa (`--x`, `--r`, `--s`, `--z`) y el CSS solo las aplica. Se mueve con las flechas, el teclado (← →) o haciendo clic en una portada lateral.
+- Radio: **Radio Browser**, API libre, sin clave y con CORS. Solo uso emisoras **https** (en GitHub Pages un audio http se bloquea por contenido mixto) y pruebo un segundo servidor espejo si el primero falla. Todo el formato de la API vive en `api.js` + `models/Emisora.js`, igual que iTunes.
+- El reproductor flotante sirve para los adelantos (con anterior/siguiente dentro de la playlist activa y cuenta regresiva) y para la radio (EN VIVO + tiempo al aire). Un solo `Audio` para todo: nunca suenan dos cosas a la vez.
+**Bug encontrado al probar:** al cambiar de filtro de radio, la lista de emisoras se vacía mientras carga y el reproductor perdía la emisora (se ocultaba **pero el audio seguía sonando**). Arreglo: el estado guarda la emisora completa que suena (`sonandoRadio`), no solo su id.
+**Pendiente conocido:** algunos logos de emisoras apuntan a dominios que ya no existen; la app los quita y deja las iniciales, pero el navegador igual anota el fallo de red en la consola.
