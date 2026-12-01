@@ -4,7 +4,7 @@ Busca canciones en iTunes y arma playlists que siguen ahí cuando vuelves.
 
 **▶ Demo en vivo:** https://naaria.github.io/mi-setlist/
 
-![Búsqueda de "Soda Stereo" con resultados y la playlist Road trip](docs/busqueda.png)
+![Home: cápsula con la búsqueda de «Morat», tira de resultados y carrusel de playlists](docs/busqueda.png)
 
 ## Diseño
 Home al estilo **visionOS en claro**: cápsula de vidrio arriba (Playlists · Radio · búsqueda con la lupa adentro), **carrusel 3D** de portadas, fondo ambiental con la portada activa desenfocada y **reproductor flotante** abajo.
@@ -59,10 +59,10 @@ Detalle con criterios de aceptación en [HISTORIAS.md](HISTORIAS.md) · plan en 
 | **HU-P4** | **Radio en vivo** (propia) | Asíncrono | ✅ |
 
 <p>
-  <img src="docs/playlist-stats.png" alt="Playlist Road trip con duración total, estadísticas y orden" width="360">
+  <img src="docs/playlist-stats.png" alt="Playlist road to arequipa en vista estante, con estadísticas y un adelanto sonando" width="720">
 </p>
 
-![HU propia: adelanto de 30 s sonando, con el botón en pausa en el resultado y en la playlist](docs/hu-propia-adelanto.png)
+![HU propia: radio en vivo con Radio Oxígeno sonando](docs/hu-propia-radio.png)
 
 ## Decisiones técnicas
 
