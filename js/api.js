@@ -28,7 +28,8 @@ function adaptarCancion(item) {
 // Playlists de ejemplo (sacadas de Apple Music con la API de lookup de iTunes).
 // Es un archivo del propio sitio: misma app, sin backend.
 export async function cargarPlaylistsDemo() {
-  const respuesta = await fetch('data/playlists-demo.json');
+  // no-cache: pregunta al servidor si cambió (con etag) en vez de usar una copia vieja.
+  const respuesta = await fetch('data/playlists-demo.json', { cache: 'no-cache' });
   if (!respuesta.ok) throw new Error(`No se pudieron cargar las playlists de ejemplo (${respuesta.status})`);
   return respuesta.json();
 }

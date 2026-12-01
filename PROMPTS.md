@@ -215,3 +215,8 @@ hallazgos, no reescribas el CSS entero.
 - El reproductor flotante sirve para los adelantos (con anterior/siguiente dentro de la playlist activa y cuenta regresiva) y para la radio (EN VIVO + tiempo al aire). Un solo `Audio` para todo: nunca suenan dos cosas a la vez.
 **Bug encontrado al probar:** al cambiar de filtro de radio, la lista de emisoras se vacía mientras carga y el reproductor perdía la emisora (se ocultaba **pero el audio seguía sonando**). Arreglo: el estado guarda la emisora completa que suena (`sonandoRadio`), no solo su id.
 **Pendiente conocido:** algunos logos de emisoras apuntan a dominios que ya no existen; la app los quita y deja las iniciales, pero el navegador igual anota el fallo de red en la consola.
+
+## 2026-11-30 — Bug en producción: "la página se ve rota"
+**Qué pasó:** después de publicar, en mi Chrome la app se veía sin estilos: botones gigantes, lista con viñetas, sin carrusel.
+**Causa:** GitHub Pages manda `cache-control: max-age=600`. Mi navegador tenía el CSS y el JS de la versión anterior guardados y los mezcló con el HTML nuevo (que ya usaba clases y módulos nuevos).
+**Arreglo:** versión en las URLs (`styles.css?v=…`, `app.js?v=…`) y un **import map** que aplica la misma versión a cada módulo que importa `app.js` (si no, `./ui.js` seguiría saliendo de la caché). El JSON de ejemplo se pide con `cache: 'no-cache'`. Al publicar un cambio se sube el número de versión.

@@ -81,4 +81,6 @@ Los módulos ESM no funcionan abriendo el archivo con doble clic (`file://`).
 2. Ábrelo en VS Code: `code mi-setlist`
 3. Clic derecho en `index.html` → **Open with Live Server**
 
+**Al publicar un cambio:** sube la versión `?v=…` en `index.html` (en el `<link>` del CSS, el import map y el `<script>`). GitHub Pages deja que el navegador guarde CSS y JS 10 minutos; con otra versión los pide de nuevo al instante.
+
 Para probar la robustez: DevTools → Application → Local Storage → cambia el valor de `mi-setlist` a `{malformado}` y recarga.
