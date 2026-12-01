@@ -1,5 +1,5 @@
 import {
-  formatearMinSeg, formatearDuracion, calcularStats, ordenarCanciones, ORDENES, VISTAS, FILTROS_RADIO,
+  formatearMinSeg, formatearDuracion, calcularStats, ordenarCanciones, ORDENES, VISTAS, FILTROS_RADIO, PAGINA,
 } from './state.js';
 
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
@@ -286,8 +286,16 @@ function selectorVistaHTML(vista) {
 // ===== Estantería =====
 // Los estuches quedan de canto y solapados, como al ojear CDs en una tienda.
 // El elegido se abre y debajo aparece su ficha con ▶ y Quitar.
-function estanteHTML(ordenadas, elegida, sonandoTrackId) {
-  const items = ordenadas.map((c, i) => {
+function botonMasHTML(restantes, clase) {
+  const tanda = Math.min(restantes, PAGINA);
+  return `<button type="button" class="btn btn--tinte ${clase}" data-accion="mostrar-mas">
+      Mostrar ${tanda} más <span class="mas__quedan">· quedan ${restantes}</span>
+    </button>`;
+}
+
+function estanteHTML(ordenadas, visibles, elegida, sonandoTrackId) {
+  const restantes = ordenadas.length - visibles.length;
+  const items = visibles.map((c, i) => {
     const esElegida = c.id === elegida.id;
     const suena = c.trackId === sonandoTrackId;
     return `
@@ -297,7 +305,9 @@ function estanteHTML(ordenadas, elegida, sonandoTrackId) {
           ${cajaHTML(portadaCancion(c))}
         </button>
       </li>`;
-  }).join('');
+  }).join('') + (restantes > 0
+    ? `<li class="estante__item estante__item--mas">${botonMasHTML(restantes, 'estante__mas')}</li>`
+    : '');
 
   const posicion = ordenadas.indexOf(elegida) + 1;
   return `
@@ -322,17 +332,21 @@ function estanteHTML(ordenadas, elegida, sonandoTrackId) {
     </div>`;
 }
 
-function cancionesHTML(activa, orden, vista, elegidaId, sonandoTrackId) {
+function cancionesHTML(activa, { orden, vista, elegidaId, visibles: limite }, sonandoTrackId) {
   const ordenadas = ordenarCanciones(activa.canciones, orden);
+  const visibles = ordenadas.slice(0, limite);
+  const restantes = ordenadas.length - visibles.length;
   if (vista === 'estante') {
-    // Si la elegida ya no existe (la quitaron, cambió de playlist) se abre la primera.
-    const elegida = ordenadas.find((c) => c.id === elegidaId) ?? ordenadas[0];
-    return estanteHTML(ordenadas, elegida, sonandoTrackId);
+    // Si la elegida ya no está a la vista (la quitaron, cambió de playlist) se abre la primera.
+    const elegida = visibles.find((c) => c.id === elegidaId) ?? visibles[0];
+    return estanteHTML(ordenadas, visibles, elegida, sonandoTrackId);
   }
-  return `<ol class="lista-canciones">${ordenadas.map((c, i) => cancionPlaylistHTML(c, i, sonandoTrackId)).join('')}</ol>`;
+  return `<ol class="lista-canciones">${visibles.map((c, i) => cancionPlaylistHTML(c, i, sonandoTrackId)).join('')}</ol>
+    ${restantes > 0 ? `<div class="mas">${botonMasHTML(restantes, 'mas__boton')}</div>` : ''}`;
 }
 
-function renderPlaylistActiva(activa, { orden, vista, elegidaId }, sonandoTrackId) {
+function renderPlaylistActiva(activa, state, sonandoTrackId) {
+  const { orden, vista } = state;
   // Al volver a pintar, la estantería conserva su desplazamiento horizontal.
   const estanteAnterior = $playlistActiva.querySelector('[data-estante]');
   const scrollAnterior = estanteAnterior?.scrollLeft ?? 0;
@@ -360,7 +374,7 @@ function renderPlaylistActiva(activa, { orden, vista, elegidaId }, sonandoTrackI
       ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
         ? `<div class="controles">${selectorOrdenHTML(orden)}${selectorVistaHTML(vista)}</div>
-           ${cancionesHTML(activa, orden, vista, elegidaId, sonandoTrackId)}`
+           ${cancionesHTML(activa, state, sonandoTrackId)}`
         : '<p class="vacio">Agrega canciones desde la búsqueda.</p>'}
     </div>`;
 

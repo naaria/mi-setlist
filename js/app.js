@@ -5,7 +5,7 @@ import {
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
   setSonando, buscarCancionPorTrack, agregarPlaylistsDemo, DEMO_VERSION,
   setVista, elegirEnEstante, setSeccion, setRadio, setSonandoRadio, getEmisora,
-  ordenarCanciones, formatearMinSeg, playlistComoTexto,
+  ordenarCanciones, formatearMinSeg, playlistComoTexto, mostrarMas,
 } from './state.js';
 import { guardar, cargar, borrar, esEstructuraValida } from './storage.js';
 import {
@@ -19,6 +19,12 @@ const $resultados = document.querySelector('#resultados');
 const $formPlaylist = document.querySelector('#form-playlist');
 const $inputPlaylist = document.querySelector('#input-playlist');
 const $listaPlaylists = document.querySelector('#lista-playlists');
+
+// Pinta el estado y vuelve a vigilar el botón "Mostrar más" (cada render crea uno nuevo).
+function pintar() {
+  render(getState());
+  observarBotonMas();
+}
 
 // HU-P1: un solo reproductor para toda la app, así nunca suenan dos canciones a la vez.
 const reproductor = new Audio();
@@ -38,7 +44,7 @@ function guardarYRenderizar() {
   sincronizarAdelanto();
   // Con datos dañados no se guarda nada hasta que la persona elija "Empezar de cero".
   const guardado = getState().datosCorruptos || guardar(datosParaGuardar());
-  render(getState());
+  pintar();
   // Hallazgo mayor #4 de la auditoría: si localStorage falla, la persona lo ve.
   if (!guardado) mostrarAvisoPlaylist('No se pudo guardar en este navegador: los cambios se perderán al recargar.');
 }
@@ -51,7 +57,7 @@ async function buscar(textoCrudo) {
   const termino = normalizarTexto(textoCrudo);
   if (!termino) {
     setBusqueda({ estado: 'invalido', resultados: [], mensaje: 'Escribe un artista o una canción' });
-    render(getState());
+    pintar();
     return;
   }
   // Si ya hay una búsqueda en curso no se lanza otra (el botón también se deshabilita).
@@ -59,7 +65,7 @@ async function buscar(textoCrudo) {
 
   setBusqueda({ estado: 'cargando', termino, resultados: [], mensaje: '' });
   sincronizarAdelanto();
-  render(getState());
+  pintar();
   document.querySelector('#panel-resultados').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 
   try {
@@ -69,7 +75,7 @@ async function buscar(textoCrudo) {
     console.warn('Búsqueda fallida:', error);
     setBusqueda({ estado: 'error', resultados: [], mensaje: error.message });
   }
-  render(getState());
+  pintar();
 }
 
 $formBusqueda.addEventListener('submit', (evento) => {
@@ -80,7 +86,7 @@ $formBusqueda.addEventListener('submit', (evento) => {
 document.querySelector('[data-accion="cerrar-busqueda"]').addEventListener('click', () => {
   setBusqueda({ estado: 'inicial', termino: '', resultados: [], mensaje: '' });
   sincronizarAdelanto();
-  render(getState());
+  pintar();
   $inputBusqueda.focus();
 });
 
@@ -174,12 +180,34 @@ document.querySelector('#playlist-activa').addEventListener('change', (evento) =
   document.querySelector(`input[name="${name}"]:checked`)?.focus();
 });
 
+// ===== Mostrar más =====
+// Con el botón, o sola: cuando el botón entra en pantalla (al bajar en la grilla o al
+// llegar al final de la estantería) se pinta la siguiente tanda.
+function cargarMas() {
+  mostrarMas();
+  pintar();
+}
+
+const observador = new IntersectionObserver((entradas) => {
+  if (entradas.some((e) => e.isIntersecting)) cargarMas();
+}, { rootMargin: '0px 400px 400px 0px' });
+
+function observarBotonMas() {
+  observador.disconnect();
+  const boton = document.querySelector('[data-accion="mostrar-mas"]');
+  if (boton) observador.observe(boton);
+}
+
+document.querySelector('#playlist-activa').addEventListener('click', (evento) => {
+  if (evento.target.closest('[data-accion="mostrar-mas"]')) cargarMas();
+});
+
 // Estantería: elegir un estuche solo cambia qué ficha se ve (no se guarda).
 document.querySelector('#playlist-activa').addEventListener('click', (evento) => {
   const boton = evento.target.closest('[data-accion="elegir"]');
   if (!boton) return;
   elegirEnEstante(boton.dataset.id);
-  render(getState());
+  pintar();
   document.querySelector(`[data-accion="elegir"][data-id="${boton.dataset.id}"]`)?.focus({ preventScroll: true });
 });
 
@@ -191,7 +219,7 @@ function detenerAdelanto() {
   reproductor.removeAttribute('src');
   setSonando(null);
   setSonandoRadio(null);
-  render(getState());
+  pintar();
 }
 
 function alternarAdelanto(trackId) {
@@ -205,7 +233,7 @@ function alternarAdelanto(trackId) {
   reproductor.src = cancion.previewUrl; // cambiar src detiene la anterior (o la radio)
   setSonando(trackId);
   setSonandoRadio(null);
-  render(getState());
+  pintar();
   reproductor.play().catch((error) => {
     // AbortError = se pidió otra canción antes de que esta arrancara: es lo esperado.
     if (error.name === 'AbortError') return;
@@ -259,14 +287,14 @@ document.querySelector('.capsula').addEventListener('click', (evento) => {
   const tab = evento.target.closest('[data-seccion]');
   if (!tab) return;
   setSeccion(tab.dataset.seccion);
-  render(getState());
+  pintar();
   if (getState().seccion === 'radio' && getState().radio.estado === 'inicial') cargarRadio(getState().radio.filtro);
 });
 
 // ===== Radio =====
 async function cargarRadio(filtro) {
   setRadio({ estado: 'cargando', filtro, emisoras: [], mensaje: '', aviso: '' });
-  render(getState());
+  pintar();
   try {
     const emisoras = await buscarEmisoras(filtro);
     // Si mientras cargaba se eligió otro filtro, esta respuesta ya no sirve.
@@ -276,7 +304,7 @@ async function cargarRadio(filtro) {
     console.warn('Radio no disponible:', error);
     setRadio({ estado: 'error', mensaje: error.message });
   }
-  render(getState());
+  pintar();
 }
 
 function alternarRadio(id) {
@@ -290,7 +318,7 @@ function alternarRadio(id) {
   setSonandoRadio(emisora);
   setSonando(null);
   setRadio({ aviso: '' });
-  render(getState());
+  pintar();
   reproductor.play().catch((error) => {
     if (error.name === 'AbortError') return;
     console.warn('La emisora no se pudo reproducir:', error);
@@ -373,7 +401,7 @@ async function iniciar() {
       console.warn('Sin playlists de ejemplo:', error);
     }
   }
-  render(getState());
+  pintar();
 }
 
 iniciar();

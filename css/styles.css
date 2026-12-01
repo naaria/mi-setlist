@@ -1169,3 +1169,9 @@ body {
 }
 
 .detalle__acciones { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+
+/* ===== Mostrar más ===== */
+.mas { display: flex; justify-content: center; margin-top: 2rem; }
+.mas__quedan { font-weight: 300; opacity: .75; }
+.estante__item--mas { width: auto; margin-right: 0; align-self: center; padding-left: 64px; }
+.estante__mas { white-space: nowrap; }

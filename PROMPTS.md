@@ -230,3 +230,12 @@ hallazgos, no reescribas el CSS entero.
 - Causa: su señal es **HLS** (`live.m3u8`). Safari lo reproduce nativo; Chrome en escritorio no (necesitaría una librería, y el contrato las prohíbe).
 - Arreglo 1: Oxígeno usa Mediastream, que ofrece la **misma señal sin HLS** cambiando `live.m3u8` por `icecast.audio` (lo comprobé con `curl`: devuelve audio AAC y permite CORS para mi sitio).
 - Arreglo 2: para el resto de emisoras HLS, `api.js` pregunta al navegador `canPlayType('application/vnd.apple.mpegurl')`. Si no puede, esas emisoras no se muestran en vez de fallar al pulsarlas.
+
+## 2026-11-30 — "Mostrar más" para playlists de 1000+ canciones
+**Para qué:** "working" tiene 1023 canciones. Pintar 1000 estuches en cada clic (agregar, ▶, ordenar) pone lenta la página.
+**Decisiones:**
+- Se muestran **de a 60** (`visibles` en el estado, no se guarda). Al final, "Mostrar 60 más · quedan N". Las estadísticas siguen usando **todas** las canciones.
+- Además del botón, un `IntersectionObserver` carga la siguiente tanda cuando el botón entra en pantalla: al bajar en la grilla o al llegar al final de la estantería. El botón se queda para quien navega con teclado.
+- Cambiar de playlist o de orden vuelve a 60.
+- Detalle encontrado: cada `render()` crea un botón nuevo y el observador quedaba mirando el viejo. Arreglo: todos los `render(getState())` de `app.js` pasan por `pintar()`, que vuelve a observar el botón.
+**Medición (playlist sintética de 1100):** re-render con 60 visibles ≈ 58 ms; con las 1100 pintadas, más de 1,4 s.

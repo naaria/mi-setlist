@@ -8,6 +8,7 @@ let state = {
   orden: 'recientes',
   vista: 'grilla', // 'grilla' | 'estante' (se guarda)
   elegidaId: null, // canción abierta en la estantería (no se guarda)
+  visibles: 60, // cuántas canciones de la playlist activa se pintan (no se guarda)
   datosCorruptos: false,
   demoVersion: 0, // versión de las playlists de ejemplo ya aplicada (0 = nunca)
   sonandoTrackId: null, // HU-P1: adelanto que está sonando (no se guarda)
@@ -147,7 +148,16 @@ export function ordenarCanciones(canciones, orden) {
 }
 
 export function setOrden(orden) {
-  if (ORDENES[orden]) state = { ...state, orden };
+  if (ORDENES[orden]) state = { ...state, orden, visibles: PAGINA };
+}
+
+// ===== "Mostrar más" =====
+// Una playlist puede tener más de 1000 canciones: pintar 1000 estuches en cada clic
+// pone lenta la página. Se muestran de a 60; las estadísticas usan todas.
+export const PAGINA = 60;
+
+export function mostrarMas() {
+  state = { ...state, visibles: state.visibles + PAGINA };
 }
 
 // ===== Vista: grilla de estuches o estantería =====
@@ -189,7 +199,7 @@ export function crearPlaylist(nombreCrudo) {
 
 export function seleccionarPlaylist(id) {
   if (state.playlists.some((p) => p.id === id)) {
-    state = { ...state, activaId: id };
+    state = { ...state, activaId: id, visibles: PAGINA };
   }
 }
 
@@ -228,7 +238,7 @@ export function quitarCancion(cancionId) {
 export function eliminarPlaylist(id) {
   const playlists = state.playlists.filter((p) => p.id !== id);
   const activaId = state.activaId === id ? playlists[0]?.id ?? null : state.activaId;
-  state = { ...state, playlists, activaId };
+  state = { ...state, playlists, activaId, visibles: PAGINA };
 }
 
 // ===== HU-P1: adelantos de 30 s =====
