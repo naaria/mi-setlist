@@ -383,7 +383,12 @@ strong { font-weight: 600; }
   place-items: center;
   color: #fff;
   font-size: 2rem;
-  background: linear-gradient(135deg, #5ac8fa, #007aff 55%, #af52de);
+  /* --tono lo calcula ui.js a partir del nombre: cada playlist vacía tiene su color */
+  background: linear-gradient(135deg,
+    hsl(var(--tono, 200) 90% 68%),
+    hsl(calc(var(--tono, 200) + 35) 85% 55%) 55%,
+    hsl(calc(var(--tono, 200) + 80) 70% 58%));
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .18);
 }
 
 /* ===== Playlists: tira horizontal de portadas ===== */

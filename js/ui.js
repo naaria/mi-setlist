@@ -67,6 +67,14 @@ function portadaCancion(cancion) {
   };
 }
 
+// Tono de color propio para cada playlist: el mismo nombre da siempre el mismo
+// tono (0–359), así "Gym" y "Road trip" se distinguen aunque estén vacías.
+function tonoDe(nombre) {
+  let suma = 0;
+  for (const letra of nombre.toLowerCase()) suma = (suma * 31 + letra.codePointAt(0)) % 360;
+  return suma;
+}
+
 // Portada de una playlist: su foto si tiene; si no, un mosaico con las carátulas
 // de sus primeras 4 canciones; si está vacía, una nota musical.
 function portadaPlaylist(playlist, clase = 'estuche__portada') {
@@ -84,7 +92,7 @@ function portadaPlaylist(playlist, clase = 'estuche__portada') {
   if (caratulas.length > 0) {
     return { html: `<img class="${clase}" src="${escapar(caratulas[0])}" alt="" loading="lazy">` };
   }
-  return { html: `<span class="${clase} portada--vacia">♪</span>` };
+  return { html: `<span class="${clase} portada--vacia" style="--tono:${tonoDe(playlist.nombre)}">♪</span>` };
 }
 
 // HU-P1: ▶ / ⏸ según si esa canción es la que suena. Sin adelanto no hay botón.
