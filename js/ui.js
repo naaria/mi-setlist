@@ -1,5 +1,6 @@
 import {
   formatearMinSeg, formatearDuracion, calcularStats, ordenarCanciones, ORDENES, VISTAS, FILTROS_RADIO, PAGINA,
+  filtrarCanciones,
 } from './state.js';
 
 const $estadoBusqueda = document.querySelector('#estado-busqueda');
@@ -340,8 +341,29 @@ function estanteHTML(ordenadas, visibles, elegida, sonandoTrackId) {
     </div>`;
 }
 
-function cancionesHTML(activa, { orden, vista, elegidaId, visibles: limite }, sonandoTrackId) {
-  const ordenadas = ordenarCanciones(activa.canciones, orden);
+// Buscador dentro de la playlist. Es un div (no un form): filtra al escribir,
+// porque no consulta ninguna API.
+function filtroHTML(filtro) {
+  return `<div class="fila-form fila-form--busqueda filtro" role="search">
+      <label class="sr-only" for="filtro-playlist">Buscar en esta playlist</label>
+      <input id="filtro-playlist" name="filtro-playlist" type="search" placeholder="Buscar en esta playlist"
+             value="${escapar(filtro)}" autocomplete="off">
+    </div>`;
+}
+
+function cancionesHTML(activa, { orden, vista, elegidaId, visibles: limite, filtro }, sonandoTrackId) {
+  const ordenadas = filtrarCanciones(ordenarCanciones(activa.canciones, orden), filtro);
+  const total = activa.canciones.length;
+  const conteo = filtro.trim()
+    ? `<p class="filtro__conteo" role="status">${ordenadas.length} de ${total} ${total === 1 ? 'canción' : 'canciones'}</p>`
+    : '';
+  if (!ordenadas.length) {
+    return `${conteo || ''}<p class="vacio" role="status">Ninguna canción coincide con «${escapar(filtro.trim())}».</p>`;
+  }
+  return conteo + cancionesVisiblesHTML(ordenadas, { vista, elegidaId, limite }, sonandoTrackId);
+}
+
+function cancionesVisiblesHTML(ordenadas, { vista, elegidaId, limite }, sonandoTrackId) {
   const visibles = ordenadas.slice(0, limite);
   const restantes = ordenadas.length - visibles.length;
   if (vista === 'estante') {
@@ -359,6 +381,9 @@ function renderPlaylistActiva(activa, state, sonandoTrackId) {
   const estanteAnterior = $playlistActiva.querySelector('[data-estante]');
   const scrollAnterior = estanteAnterior?.scrollLeft ?? 0;
   const mismaPlaylist = $playlistActiva.dataset.id === activa?.id;
+  // Si se está escribiendo en el buscador, el foco y el cursor vuelven a su lugar tras pintar.
+  const filtroActivo = document.activeElement?.id === 'filtro-playlist' ? document.activeElement : null;
+  const cursor = filtroActivo?.selectionStart ?? null;
   $playlistActiva.dataset.id = activa?.id ?? '';
 
   if (!activa) {
@@ -382,12 +407,18 @@ function renderPlaylistActiva(activa, state, sonandoTrackId) {
       ${statsHTML(calcularStats(activa))}
       ${activa.canciones.length
         ? `<div class="controles">${selectorOrdenHTML(orden)}${selectorVistaHTML(vista)}</div>
+           ${activa.canciones.length > 1 ? filtroHTML(state.filtro) : ''}
            ${cancionesHTML(activa, state, sonandoTrackId)}`
         : '<p class="vacio">Agrega canciones desde la búsqueda.</p>'}
     </div>`;
 
   const estante = $playlistActiva.querySelector('[data-estante]');
   if (estante && estanteAnterior && mismaPlaylist) estante.scrollLeft = scrollAnterior;
+  if (filtroActivo && mismaPlaylist) {
+    const $filtro = document.querySelector('#filtro-playlist');
+    $filtro?.focus({ preventScroll: true });
+    $filtro?.setSelectionRange(cursor, cursor);
+  }
 }
 
 export function mostrarAvisoPlaylist(mensaje = '') {

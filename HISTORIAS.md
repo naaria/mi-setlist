@@ -85,6 +85,7 @@ Rol único: **oyente** (una persona que arma playlists para un momento: un viaje
 - Al cambiar el selector la lista se reordena en el momento.
 - El orden elegido sigue igual después de recargar.
 - Ordenar no cambia las estadísticas ni la duración total.
+- *(Mejora posterior)* Arriba de las canciones hay un buscador **Buscar en esta playlist**: filtra mientras escribo por título o artista, sin importar tildes ni mayúsculas, y muestra "36 de 903 canciones". Si nada coincide, lo dice. Al cambiar de playlist se limpia.
 
 ## HU09 — Datos corruptos no rompen la app
 **Como** oyente **quiero** que la app siga funcionando aunque sus datos guardados se dañen **para** no quedarme con una pantalla en blanco.

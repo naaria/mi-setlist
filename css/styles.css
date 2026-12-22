@@ -1196,3 +1196,9 @@ body {
 /* ===== Ver más resultados (al final de la tira) ===== */
 .lista-canciones--fila > li.resultados__mas { flex: 0 0 auto; display: flex; align-items: center; padding-inline: .5rem 1rem; }
 .resultados__mas .btn { white-space: nowrap; }
+
+/* ===== Buscar dentro de la playlist ===== */
+.filtro { margin-top: 1rem; }
+.filtro input { font-size: 1rem; }
+.filtro input::-webkit-search-cancel-button { cursor: pointer; }
+.filtro__conteo { margin: .75rem 0 0; color: var(--suave); font-size: .9rem; }

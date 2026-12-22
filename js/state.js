@@ -9,6 +9,7 @@ let state = {
   vista: 'grilla', // 'grilla' | 'estante' (se guarda)
   elegidaId: null, // canción abierta en la estantería (no se guarda)
   visibles: 60, // cuántas canciones de la playlist activa se pintan (no se guarda)
+  filtro: '', // texto para buscar dentro de la playlist activa (no se guarda)
   datosCorruptos: false,
   demoVersion: 0, // versión de las playlists de ejemplo ya aplicada (0 = nunca)
   sonandoTrackId: null, // HU-P1: adelanto que está sonando (no se guarda)
@@ -160,6 +161,24 @@ export function setOrden(orden) {
 // pone lenta la página. Se muestran de a 60; las estadísticas usan todas.
 export const PAGINA = 60;
 
+// ===== Buscar dentro de la playlist =====
+// Sin tildes ni mayúsculas: "angel" encuentra "Ángel". Cada palabra debe estar
+// en el título o el artista: "morat aitana" encuentra las que tienen las dos.
+const sinTildes = (texto) => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+export function setFiltro(texto) {
+  state = { ...state, filtro: texto, visibles: PAGINA };
+}
+
+export function filtrarCanciones(canciones, filtro) {
+  const palabras = sinTildes(normalizarTexto(filtro)).split(' ').filter(Boolean);
+  if (!palabras.length) return canciones;
+  return canciones.filter((c) => {
+    const texto = sinTildes(`${c.titulo} ${c.artista}`);
+    return palabras.every((p) => texto.includes(p));
+  });
+}
+
 export function mostrarMas() {
   state = { ...state, visibles: state.visibles + PAGINA };
 }
@@ -203,7 +222,7 @@ export function crearPlaylist(nombreCrudo) {
 
 export function seleccionarPlaylist(id) {
   if (state.playlists.some((p) => p.id === id)) {
-    state = { ...state, activaId: id, visibles: PAGINA };
+    state = { ...state, activaId: id, visibles: PAGINA, filtro: '' };
   }
 }
 

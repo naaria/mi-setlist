@@ -5,7 +5,7 @@ import {
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
   setSonando, buscarCancionPorTrack, agregarPlaylistsDemo, DEMO_VERSION,
   setVista, elegirEnEstante, setSeccion, setRadio, setSonandoRadio, getEmisora,
-  ordenarCanciones, formatearMinSeg, playlistComoTexto, mostrarMas, PASO_BUSQUEDA, MAX_BUSQUEDA,
+  ordenarCanciones, formatearMinSeg, playlistComoTexto, mostrarMas, PASO_BUSQUEDA, MAX_BUSQUEDA, setFiltro,
 } from './state.js';
 import { guardar, cargar, borrar, esEstructuraValida, CLAVE } from './storage.js';
 import {
@@ -193,6 +193,14 @@ document.querySelector('#playlist-activa').addEventListener('change', (evento) =
   else return;
   guardarYRenderizar();
   document.querySelector(`input[name="${name}"]:checked`)?.focus();
+});
+
+// ===== Buscar dentro de la playlist =====
+// Filtra al escribir (no hay API de por medio). No se guarda: es algo del momento.
+document.querySelector('#playlist-activa').addEventListener('input', (evento) => {
+  if (evento.target.name !== 'filtro-playlist') return;
+  setFiltro(evento.target.value);
+  pintar();
 });
 
 // ===== Mostrar más =====
