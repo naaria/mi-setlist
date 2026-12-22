@@ -166,7 +166,7 @@ Ideas pedidas a la IA (5, una línea cada una), auditadas igual que las del MVP:
 - "Empezar de cero" deja la app vacía (no vuelve a cargar las de ejemplo).
 - Si el archivo de ejemplo no carga, la app funciona igual, solo que sin ellas.
 - Cada playlist de ejemplo muestra su **foto de portada** de Apple Music (en el chip y grande junto al nombre).
-- Una playlist mía sin foto arma su portada sola: mosaico con las carátulas de sus primeras 4 canciones, la carátula de la primera si tiene menos, o ♪ si está vacía.
+- Una playlist mía sin foto arma su portada sola: mosaico con las carátulas de sus primeras 4 canciones, la carátula de la primera si tiene menos, o ♪ si está vacía. *(Mejora posterior)* La portada vacía tiene un color propio que sale del nombre: dos playlists vacías nunca se ven iguales, y la misma conserva su color al recargar.
 
 ### HU-P4 — Radio en vivo ⭐ (implementada)
 **Como** oyente **quiero** escuchar radio en vivo dentro de la app **para** tener música aunque no sepa qué buscar.
