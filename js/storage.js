@@ -1,6 +1,6 @@
 // Única puerta a localStorage. Todo va envuelto en try/catch: localStorage puede
 // estar lleno, bloqueado (modo privado) o tener texto que no es JSON.
-const CLAVE = 'mi-setlist';
+export const CLAVE = 'mi-setlist';
 
 export function guardar(datos) {
   try {

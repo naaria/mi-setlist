@@ -249,3 +249,11 @@ hallazgos, no reescribas el CSS entero.
 4. **Auditoría de la IA… y de mi script:** revisé las coincidencias y descarté las que eran **otra versión** (remix, acústica, en vivo, en portugués) cuando el original no lo decía. "Paparazzi" de Lady Gaga, por ejemplo, solo aparecía como remix.
 **Resultado:** working 903 canciones únicas (55 h 50 min), taylor-morat 414 (25 h); 38 y 7 sin coincidencia en el catálogo público de iTunes. La diferencia restante son canciones repetidas en mis propias playlists (la app no admite duplicados).
 **En la app:** `DEMO_VERSION = 4`. Quien ya tenía "working" con 288 recibe las canciones que faltan al final (por `trackId`), sin perder las suyas.
+
+## 2026-12-22 — Mejoras después del Demo Day
+**Para qué:** resolver dos preguntas que podía hacerme el instructor y dejar la documentación al día.
+**Preguntas de la IA y mis decisiones:**
+- *¿Qué pasa con dos pestañas abiertas?* → Antes, la última que guardaba borraba lo de la otra. Ahora `app.js` escucha el evento `storage`, que el navegador dispara en las **otras** pestañas cuando cambia localStorage: vuelve a leer lo guardado (con la misma validación) y repinta. No guarda en ese momento, para que las pestañas no se pisen entre sí.
+- *¿Cómo muestro más de 10 resultados sin gastar el límite de iTunes?* → Botón **Ver más resultados** al final de la tira: cada clic es una sola consulta con 10 más, hasta 50. Los resultados que ya se ven no se borran mientras carga, y si falla se quedan. Solo aparece si iTunes llenó el límite pedido (`resultCount`), es decir, si puede haber más.
+- Docs corregidos: HU-P2 figuraba como pendiente en SPRINTS.md y HU-P3 hablaba de 3 playlists (son 4).
+

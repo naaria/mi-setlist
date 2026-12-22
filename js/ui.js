@@ -169,14 +169,22 @@ function estadoBusquedaHTML(busqueda) {
 function renderBusqueda(busqueda, activa, sonandoTrackId) {
   // Sin búsqueda, la tira de resultados no ocupa espacio.
   $panelResultados.hidden = busqueda.estado === 'inicial';
-  $tituloResultados.textContent = busqueda.estado === 'ok'
+  $tituloResultados.textContent = busqueda.resultados.length > 0
     ? `${busqueda.resultados.length} resultados para «${busqueda.termino}»`
     : 'Buscar';
   const { clase, html } = estadoBusquedaHTML(busqueda);
   $estadoBusqueda.className = clase;
   $estadoBusqueda.innerHTML = html;
   $btnBuscar.disabled = busqueda.estado === 'cargando';
-  $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa, sonandoTrackId)).join('');
+  const cargandoMas = busqueda.estado === 'cargando' && busqueda.resultados.length > 0;
+  const botonMas = busqueda.hayMas || cargandoMas
+    ? `<li class="resultados__mas">
+         <button type="button" class="btn btn--tinte" data-accion="mas-resultados" ${cargandoMas ? 'disabled' : ''}>
+           ${cargandoMas ? 'Buscando…' : 'Ver más resultados'}
+         </button>
+       </li>`
+    : '';
+  $resultados.innerHTML = busqueda.resultados.map((c) => resultadoHTML(c, activa, sonandoTrackId)).join('') + botonMas;
 }
 
 // ===== Carrusel de playlists (como el "Browse" de visionOS) =====

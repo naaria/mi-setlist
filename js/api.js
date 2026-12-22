@@ -34,8 +34,9 @@ export async function cargarPlaylistsDemo() {
   return respuesta.json();
 }
 
-export async function buscarCanciones(termino) {
-  const params = new URLSearchParams({ term: termino, entity: 'song', limit: '10' });
+// Devuelve { canciones, hayMas }. hayMas: iTunes llenó el límite pedido, así que puede haber más.
+export async function buscarCanciones(termino, limite = 10) {
+  const params = new URLSearchParams({ term: termino, entity: 'song', limit: String(limite) });
 
   let respuesta;
   try {
@@ -58,9 +59,10 @@ export async function buscarCanciones(termino) {
 
   const datos = await respuesta.json();
   // Solo canciones con id y nombre: iTunes a veces mezcla otros tipos.
-  return (datos.results ?? [])
+  const canciones = (datos.results ?? [])
     .filter((item) => item.kind === 'song' && item.trackId && item.trackName)
     .map(adaptarCancion);
+  return { canciones, hayMas: (datos.resultCount ?? 0) >= limite };
 }
 
 // ===== Radio en vivo: Radio Browser (https://www.radio-browser.info) =====

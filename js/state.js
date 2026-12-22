@@ -15,7 +15,7 @@ let state = {
   sonandoRadio: null, // la emisora que suena, completa: sigue disponible aunque cambie la lista (no se guarda)
   seccion: 'playlists', // 'playlists' | 'radio'
   radio: { estado: 'inicial', filtro: 'peru', emisoras: [], mensaje: '', aviso: '' },
-  busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '' },
+  busqueda: { estado: 'inicial', termino: '', resultados: [], mensaje: '', limite: 10, hayMas: false },
 };
 
 export const getState = () => state;
@@ -37,7 +37,7 @@ export function cargarEstado(datos) {
   // Compatibilidad: antes se guardaba demoCargada: true (equivale a la versión 1, sin portadas).
   const demoVersion = Number.isInteger(datos.demoVersion) ? datos.demoVersion : datos.demoCargada === true ? 1 : 0;
   const vista = VISTAS[datos.vista] ? datos.vista : 'grilla';
-  state = { ...state, playlists, activaId, orden, vista, demoVersion };
+  state = { ...state, playlists, activaId, orden, vista, demoVersion, datosCorruptos: false };
 }
 
 // v1: las 3 playlists de Apple Music · v2: sus portadas · v3: "road to arequipa"
@@ -83,6 +83,10 @@ export function marcarDatosCorruptos() {
 export function reiniciar() {
   state = { ...state, playlists: [], activaId: null, datosCorruptos: false, demoVersion: DEMO_VERSION };
 }
+
+// "Ver más resultados" pide de a 10 más, hasta 50 (cada clic es una consulta a iTunes).
+export const PASO_BUSQUEDA = 10;
+export const MAX_BUSQUEDA = 50;
 
 export function setBusqueda(cambios) {
   state = { ...state, busqueda: { ...state.busqueda, ...cambios } };
