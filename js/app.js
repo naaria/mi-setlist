@@ -5,9 +5,9 @@ import {
   getPlaylistActiva, quitarCancion, eliminarPlaylist, setOrden,
   setSonando, buscarCancionPorTrack, agregarPlaylistsDemo, DEMO_VERSION,
   setVista, elegirEnEstante, setSeccion, setRadio, setSonandoRadio, getEmisora,
-  ordenarCanciones, formatearMinSeg, playlistComoTexto, mostrarMas,
+  ordenarCanciones, formatearMinSeg, playlistComoTexto, mostrarMas, PASO_BUSQUEDA, MAX_BUSQUEDA, setFiltro,
 } from './state.js';
-import { guardar, cargar, borrar, esEstructuraValida } from './storage.js';
+import { guardar, cargar, borrar, esEstructuraValida, CLAVE } from './storage.js';
 import {
   render, mostrarAvisoPlaylist, pedirConfirmacion, actualizarTiempo, mostrarCopiado,
 } from './ui.js';
@@ -53,7 +53,8 @@ function guardarYRenderizar() {
 
 // Decisión: se busca solo con el botón o Enter (submit), nunca al tipear,
 // porque la API acepta ~20 solicitudes por minuto.
-async function buscar(textoCrudo) {
+// Con { mas: true } pide 10 resultados más del mismo término sin borrar los que ya se ven.
+async function buscar(textoCrudo, { limite = PASO_BUSQUEDA, mas = false } = {}) {
   const termino = normalizarTexto(textoCrudo);
   if (!termino) {
     setBusqueda({ estado: 'invalido', resultados: [], mensaje: 'Escribe un artista o una canción' });
@@ -63,19 +64,27 @@ async function buscar(textoCrudo) {
   // Si ya hay una búsqueda en curso no se lanza otra (el botón también se deshabilita).
   if (getState().busqueda.estado === 'cargando') return;
 
-  setBusqueda({ estado: 'cargando', termino, resultados: [], mensaje: '' });
-  sincronizarAdelanto();
-  pintar();
-  document.querySelector('#panel-resultados').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-
-  try {
-    const resultados = await buscarCanciones(termino);
-    setBusqueda({ estado: resultados.length ? 'ok' : 'vacio', resultados });
-  } catch (error) {
-    console.warn('Búsqueda fallida:', error);
-    setBusqueda({ estado: 'error', resultados: [], mensaje: error.message });
+  const yaVisibles = mas ? getState().busqueda.resultados.length : 0;
+  if (mas) {
+    setBusqueda({ estado: 'cargando', limite, mensaje: '' });
+  } else {
+    setBusqueda({ estado: 'cargando', termino, resultados: [], mensaje: '', limite, hayMas: false });
+    sincronizarAdelanto();
   }
   pintar();
+  if (!mas) document.querySelector('#panel-resultados').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  try {
+    const { canciones, hayMas } = await buscarCanciones(termino, limite);
+    setBusqueda({ estado: canciones.length ? 'ok' : 'vacio', resultados: canciones, hayMas: hayMas && limite < MAX_BUSQUEDA });
+  } catch (error) {
+    console.warn('Búsqueda fallida:', error);
+    // Si falla "ver más", los resultados que ya estaban se quedan.
+    setBusqueda({ estado: 'error', resultados: mas ? getState().busqueda.resultados : [], mensaje: error.message, hayMas: false });
+  }
+  pintar();
+  // Teclado: el foco pasa a la primera canción nueva.
+  if (mas) document.querySelectorAll('#resultados .cancion')[yaVisibles]?.querySelector('button')?.focus({ preventScroll: true });
 }
 
 $formBusqueda.addEventListener('submit', (evento) => {
@@ -84,7 +93,7 @@ $formBusqueda.addEventListener('submit', (evento) => {
 });
 
 document.querySelector('[data-accion="cerrar-busqueda"]').addEventListener('click', () => {
-  setBusqueda({ estado: 'inicial', termino: '', resultados: [], mensaje: '' });
+  setBusqueda({ estado: 'inicial', termino: '', resultados: [], mensaje: '', limite: PASO_BUSQUEDA, hayMas: false });
   sincronizarAdelanto();
   pintar();
   $inputBusqueda.focus();
@@ -92,11 +101,17 @@ document.querySelector('[data-accion="cerrar-busqueda"]').addEventListener('clic
 
 $estadoBusqueda.addEventListener('click', (evento) => {
   if (evento.target.closest('[data-accion="reintentar"]')) {
-    buscar(getState().busqueda.termino);
+    const { termino, resultados, limite } = getState().busqueda;
+    buscar(termino, resultados.length ? { limite, mas: true } : {});
   }
 });
 
 $resultados.addEventListener('click', (evento) => {
+  if (evento.target.closest('[data-accion="mas-resultados"]')) {
+    const { termino, limite } = getState().busqueda;
+    buscar(termino, { limite: Math.min(limite + PASO_BUSQUEDA, MAX_BUSQUEDA), mas: true });
+    return;
+  }
   const boton = evento.target.closest('[data-accion="agregar"]');
   if (!boton) return;
   if (agregarCancion(Number(boton.dataset.track))) {
@@ -178,6 +193,14 @@ document.querySelector('#playlist-activa').addEventListener('change', (evento) =
   else return;
   guardarYRenderizar();
   document.querySelector(`input[name="${name}"]:checked`)?.focus();
+});
+
+// ===== Buscar dentro de la playlist =====
+// Filtra al escribir (no hay API de por medio). No se guarda: es algo del momento.
+document.querySelector('#playlist-activa').addEventListener('input', (evento) => {
+  if (evento.target.name !== 'filtro-playlist') return;
+  setFiltro(evento.target.value);
+  pintar();
 });
 
 // ===== Mostrar más =====
@@ -381,6 +404,19 @@ document.querySelector('#aviso-datos').addEventListener('click', (evento) => {
   borrar();
   reiniciar();
   guardarYRenderizar();
+});
+
+// ===== Varias pestañas =====
+// Si otra pestaña guarda cambios, el navegador avisa aquí (solo a las demás pestañas).
+// Se vuelve a leer lo guardado y se pinta. No se guarda: así una pestaña no pisa a la otra.
+window.addEventListener('storage', (evento) => {
+  if (evento.key !== null && evento.key !== CLAVE) return; // null = se borró todo el almacenamiento
+  const lectura = cargar();
+  if (lectura.estado === 'ok') cargarEstado(lectura.datos);
+  else if (lectura.estado === 'corrupto') marcarDatosCorruptos();
+  else reiniciar();
+  sincronizarAdelanto();
+  pintar();
 });
 
 // ===== Inicio =====

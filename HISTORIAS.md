@@ -28,6 +28,7 @@ Rol único: **oyente** (una persona que arma playlists para un momento: un viaje
 - Cada resultado muestra carátula, nombre de la canción, artista y duración en formato `m:ss`.
 - Escribir en el campo **no** dispara búsquedas; solo el botón o Enter.
 - Si el campo está vacío o solo tiene espacios, no se busca y aparece "Escribe un artista o una canción".
+- *(Mejora posterior)* Al final de los resultados aparece **Ver más resultados**: suma 10 más cada vez, hasta 50, sin borrar los que ya veo.
 
 ## HU02 — Estados de la búsqueda
 **Como** oyente **quiero** saber qué está pasando con mi búsqueda **para** no quedarme mirando una pantalla vacía.
@@ -59,6 +60,7 @@ Rol único: **oyente** (una persona que arma playlists para un momento: un viaje
 - Creo "Road trip", agrego 2 canciones, recargo la página y siguen ahí con sus canciones.
 - La playlist que tenía seleccionada sigue seleccionada tras recargar.
 - Cada canción muestra cuándo la agregué ("agregada el 30 nov") y la fecha se ve bien después de recargar.
+- *(Mejora posterior)* Si tengo la app abierta en dos pestañas, lo que cambio en una aparece en la otra sin recargar, y una no borra lo de la otra.
 
 ## HU06 — Quitar con confirmación
 **Como** oyente **quiero** quitar canciones y borrar playlists con una confirmación **para** no perder cosas por un clic accidental.
@@ -83,6 +85,7 @@ Rol único: **oyente** (una persona que arma playlists para un momento: un viaje
 - Al cambiar el selector la lista se reordena en el momento.
 - El orden elegido sigue igual después de recargar.
 - Ordenar no cambia las estadísticas ni la duración total.
+- *(Mejora posterior)* Arriba de las canciones hay un buscador **Buscar en esta playlist**: filtra mientras escribo por título o artista, sin importar tildes ni mayúsculas, y muestra "36 de 903 canciones". Si nada coincide, lo dice. Al cambiar de playlist se limpia.
 
 ## HU09 — Datos corruptos no rompen la app
 **Como** oyente **quiero** que la app siga funcionando aunque sus datos guardados se dañen **para** no quedarme con una pantalla en blanco.
@@ -157,7 +160,7 @@ Ideas pedidas a la IA (5, una línea cada una), auditadas igual que las del MVP:
 ### HU-P3 — Playlists de ejemplo al entrar ⭐ (implementada)
 **Como** oyente que abre la app por primera vez **quiero** ver playlists ya armadas **para** entender qué hace la app sin tener que buscar nada antes.
 
-- La primera vez que abro la app aparecen 3 playlists armadas desde mis playlists de Apple Music: "road to gringo fumon 🇵🇰🇵🇪" (seleccionada), "working 🥤" y "taylor-morat-onedi-sabrina-olivia".
+- La primera vez que abro la app aparecen 4 playlists armadas desde mis playlists de Apple Music: "road to gringo fumon 🇵🇰🇵🇪", "road to arequipa + morat 💞", "working 🥤" y "taylor-morat-onedi-sabrina-olivia".
 - Si ya tenía playlists propias, las de ejemplo se suman sin borrar las mías.
 - Si elimino una playlist de ejemplo y recargo, no vuelve.
 - "Empezar de cero" deja la app vacía (no vuelve a cargar las de ejemplo).
