@@ -45,6 +45,7 @@ export function cargarEstado(datos) {
 // v4: "working" y "taylor-morat…" completas (la web de Apple solo daba las primeras 300)
 export const DEMO_VERSION = 4;
 
+// HU-P3 — Mis playlists reales al entrar
 // Playlists de ejemplo. Cada una trae la versión en que se sumó al archivo:
 // - Se agregan las que son más nuevas que la versión ya aplicada y no existen (por nombre).
 // - Siempre se completa la portada de las que ya existen con ese nombre y no tienen.
@@ -120,6 +121,7 @@ function masRepetido(valores) {
   return valores.reduce((mejor, v) => (mejor === null || conteo.get(v) > conteo.get(mejor) ? v : mejor), null);
 }
 
+// HU07 — Duración total y estadísticas
 // Función pura: recibe una playlist y devuelve sus estadísticas sin tocar el estado.
 // Se calcula en cada render, así nunca queda desactualizada.
 export function calcularStats(playlist) {
@@ -146,6 +148,7 @@ export const ORDENES = {
   duracion: { corta: 'Duración', etiqueta: 'Duración (más corta primero)', comparar: (a, b) => a.duracionMs - b.duracionMs },
 };
 
+// HU08 — Ordenar la playlist
 // Copia antes de ordenar: sort() muta el array, y el estado no se muta nunca.
 export function ordenarCanciones(canciones, orden) {
   const criterio = ORDENES[orden] ?? ORDENES.recientes;
@@ -203,6 +206,7 @@ export function elegirEnEstante(cancionId) {
 export const getPlaylistActiva = () =>
   state.playlists.find((p) => p.id === state.activaId) ?? null;
 
+// HU03 — Crear playlists
 // Devuelve { ok, error } para que la UI muestre el aviso sin usar alert().
 export function crearPlaylist(nombreCrudo) {
   const nombre = normalizarTexto(nombreCrudo);
@@ -226,6 +230,7 @@ export function seleccionarPlaylist(id) {
   }
 }
 
+// HU04 — Agregar canciones a una playlist
 // Agrega una canción de los resultados a la playlist activa.
 // Decisión: una canción no se repite dentro de la misma playlist (se compara por trackId).
 export function agregarCancion(trackId) {
@@ -244,6 +249,7 @@ export function agregarCancion(trackId) {
   return true;
 }
 
+// HU06 — Quitar con confirmación
 // Quitar con .filter: devuelve un array nuevo sin tocar el original (splice lo mutaría).
 export function quitarCancion(cancionId) {
   const activa = getPlaylistActiva();

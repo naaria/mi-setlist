@@ -155,6 +155,7 @@ function cancionPlaylistHTML(cancion, indice, sonandoTrackId) {
     </li>`;
 }
 
+// HU02 — Estados de la búsqueda (buscando, sin resultados, error)
 // Un solo lugar decide qué se ve en cada estado de la búsqueda.
 function estadoBusquedaHTML(busqueda) {
   switch (busqueda.estado) {
@@ -583,6 +584,7 @@ const $modalTitulo = document.querySelector('#modal-titulo');
 const $modalMensaje = document.querySelector('#modal-mensaje');
 const $modalConfirmar = $modal.querySelector('[data-respuesta="si"]');
 
+// HU06 — Quitar con confirmación (aviso propio, sin confirm())
 export function pedirConfirmacion({ titulo, mensaje, textoConfirmar = 'Confirmar' }) {
   $modalTitulo.textContent = titulo;
   $modalMensaje.textContent = mensaje;
