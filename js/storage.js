@@ -2,6 +2,7 @@
 // estar lleno, bloqueado (modo privado) o tener texto que no es JSON.
 export const CLAVE = 'mi-setlist';
 
+// HU05 — Mis playlists persisten (guardar)
 export function guardar(datos) {
   try {
     localStorage.setItem(CLAVE, JSON.stringify(datos));
@@ -46,6 +47,7 @@ function esPlaylistValida(p) {
     && p.canciones.every(esCancionValida);
 }
 
+// HU09 — Datos corruptos no rompen la app
 export function esEstructuraValida(datos) {
   return typeof datos === 'object' && datos !== null && !Array.isArray(datos)
     && Array.isArray(datos.playlists)
@@ -55,6 +57,7 @@ export function esEstructuraValida(datos) {
     && (datos.vista === undefined || typeof datos.vista === 'string');
 }
 
+// HU05 — Mis playlists persisten (cargar)
 // Devuelve { estado: 'vacio' } | { estado: 'ok', datos } | { estado: 'corrupto' }.
 export function cargar() {
   let texto;

@@ -87,6 +87,7 @@ async function buscar(textoCrudo, { limite = PASO_BUSQUEDA, mas = false } = {}) 
   if (mas) document.querySelectorAll('#resultados .cancion')[yaVisibles]?.querySelector('button')?.focus({ preventScroll: true });
 }
 
+// HU01 — Buscar canciones: solo con la lupa o Enter
 $formBusqueda.addEventListener('submit', (evento) => {
   evento.preventDefault();
   buscar($inputBusqueda.value);
@@ -330,6 +331,7 @@ async function cargarRadio(filtro) {
   pintar();
 }
 
+// HU-P4 — Radio en vivo (prende y apaga la emisora)
 function alternarRadio(id) {
   if (getState().sonandoRadio?.id === id) {
     detenerAdelanto();

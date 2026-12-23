@@ -34,6 +34,7 @@ export async function cargarPlaylistsDemo() {
   return respuesta.json();
 }
 
+// HU01 — Buscar canciones (la llama el submit en app.js)
 // Devuelve { canciones, hayMas }. hayMas: iTunes llenó el límite pedido, así que puede haber más.
 export async function buscarCanciones(termino, limite = 10) {
   const params = new URLSearchParams({ term: termino, entity: 'song', limit: String(limite) });
@@ -105,6 +106,7 @@ function adaptarEmisora(item) {
   });
 }
 
+// HU-P4 — Radio en vivo (pide las emisoras)
 export async function buscarEmisoras(filtro) {
   const params = new URLSearchParams({
     ...PARAMS_RADIO[filtro],
